@@ -51,6 +51,18 @@ class Actor {
 
 const disposeAll = (set) => Object.values(set).forEach((a) => a && a.dispose && a.dispose());
 
+// Giro (em Y) que põe o personagem de frente. Cada corpo tem a postura parada virada para um lado (−20° a −47°; a
+// Maga elfa, +34°) e as posturas de arma mais ainda: sem isto, "Frente" pegava o personagem de lado e a asa parecia
+// fora das costas. A frente é o eixo X do osso 0 (bacia) no 1º quadro da animação; o giro leva esse eixo para −Z.
+function facingFix(anim) {
+  if (!anim) return IDENT;
+  const g = poseAt(anim, anim.s)[0], fx = g[0], fz = g[2], h = Math.hypot(fx, fz);
+  if (h < 0.2) return IDENT;   // bacia deitada (não é uma pose em pé): deixa como está
+  const c = -fz / h, s = fx / h, m = new Float32Array(IDENT);
+  m[0] = c; m[2] = -s; m[8] = s; m[10] = c;
+  return m;
+}
+
 export class Viewer {
   // cb: { onStatus("loading" | "error" | null), onScene({anims, dyeKeys}), onMasks(masks) }
   constructor(canvas, stageEl, base, cb) {
@@ -238,13 +250,14 @@ export class Viewer {
     }
     if (a.wing) a.wing.setAnim(m === "run" ? "run" : "idle", "walk");
     if (a.pet) a.pet.setAnim(m);
+    a.charW = a.char && !a.mount ? facingFix(a.char.anim) : IDENT;   // montado, quem manda é a sela
   }
 
   step(sec) {
     const a = this.actors; if (!a) return;
     if (a.single) { a.single.update(sec, IDENT); return; }
     if (!a.char) return;
-    let Wc = IDENT;
+    let Wc = a.charW || IDENT;
     if (a.mount) {
       a.mount.update(sec, IDENT);
       const rb = a.ride ? a.ride.bones[RACE_IX[this.spec.race] || 0] : 0;
@@ -282,7 +295,8 @@ export class Viewer {
     const d = Math.max((size.y / 2) / Math.tan(vf), (horiz / 2) / (Math.tan(vf) * cam.aspect)) * 1.15 + horiz / 2;
     this.controls.target.copy(c); this.controls.minDistance = d * 0.25; this.controls.maxDistance = d * 2.5;
     cam.near = d / 200; cam.far = d * 20; cam.updateProjectionMatrix();
-    const dir = resetDir ? new THREE.Vector3(0.55, 0.22, -1).normalize() : cam.position.clone().sub(c).normalize();
+    const a = this.actors, onFoot = !!(a && a.char && !a.mount);   // a pé o personagem já está de frente: 3/4 mais suave
+    const dir = resetDir ? new THREE.Vector3(onFoot ? 0.4 : 0.55, 0.22, -1).normalize() : cam.position.clone().sub(c).normalize();
     cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c);
   }
   setView(v) {
