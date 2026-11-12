@@ -163,7 +163,7 @@ export default function App() {
     return o;
   }, [mobL, maps, li]);
   const mapL = useMemo(() => (maps
-    ? maps.maps.map((m, k) => ({ ...m, k, cat: "map", name: mapName(m, t, li), hay: norm([...(m.name || []), String(m.id), ...m.reg, "mapa map"].join(" ")) + " " + m.m.map((x) => (mobById[x[0]] || {}).hay || "").join(" ") }))
+    ? maps.maps.map((m, k) => ({ ...m, k, cat: "map", name: mapName(m, t, li), hay: norm([...(m.name || []), String(m.id), ...(m.cp || []).map(String), ...m.reg, "mapa map"].join(" ")) + " " + m.m.map((x) => (mobById[x[0]] || {}).hay || "").join(" ") }))
     : null), [maps, li, t, mobById]);
   const mapsById = useMemo(() => (mapL ? Object.fromEntries(mapL.map((m) => [m.id, m])) : {}), [mapL]);
   // monstro → mapas onde aparece, do que tem mais para o que tem menos

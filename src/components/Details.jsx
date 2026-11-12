@@ -58,6 +58,7 @@ function MapDetails({ g, maps, t, lang }) {
         <span className="stat">{mapSummary(g, t)}</span>
         {g.na > 0 && <span className="stat">{t("map.areas", { n: g.na })}</span>}
         {g.nn > 0 && <span className="stat">{t("map.npcs", { n: g.nn })}</span>}
+        {g.cp && <span className="stat">{t("map.copies", { ids: g.cp.join(", ") })}</span>}
       </div>
       {g.reg.length > 0 && <><div className="label">{t("map.regions")}</div><div className="chips">{g.reg.map((r) => <span key={r} className="chip">{r}</span>)}</div></>}
       {to.length > 0 && (
