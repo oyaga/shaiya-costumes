@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { TABS, charCode, raceClasses, LANG_IX, CLASSES, gearFits, norm, visualName, isTransform, mapName } from "./catalog.js";
+import { TABS, charCode, raceClasses, LANG_IX, CLASSES, LIGHT, gearFits, norm, visualName, isTransform, mapName } from "./catalog.js";
 import { DATA_BASE, DATA_DATE, REPO_URL, ROOT_PATH } from "./config.js";
 import { LANGS, HTML_LANG, makeT, initialLang, saveLang } from "./i18n.js";
 import { ROUTE_CATS, parseRoute, itemId, itemPath, catPath, homePath } from "./routes.js";
@@ -143,7 +143,7 @@ export default function App() {
     const names = (g) => g.items.flatMap((x) => x[2]);
     return {
       set: gear.sets.map((g, k) => ({ ...g, k, cat: "set", items: g.items.map(it), hay: norm([g.name, ...names(g)].join(" ")) })),
-      weapon: gear.weapons.map((g, k) => ({ ...g, k, cat: "weapon", name: g.name[li] || g.name[0], items: g.items.map(it), hay: norm([...g.name, ...names(g)].join(" ")) })),
+      weapon: gear.weapons.map((g, k) => ({ ...g, k, cat: "weapon", name: g.name[li] || g.name[0], items: g.items.map(it), hay: norm([...g.name, ...names(g), g.skin ? "skin weapon cover" : ""].join(" ")) })),
     };
   }, [gear, li]);
 
@@ -256,7 +256,8 @@ export default function App() {
     const code = charCode(dressX.race, dressX.cls, dressX.sex);
     const s = { kind: "char", code, race: dressX.race, costume: null };
     const setPath = (k) => { const g = gear && k != null ? gear.sets[k] : null; return g && g.f && g.codes.includes(code) ? `s/${g.f}/${code}.json` : null; };
-    const wpn = (k) => { const g = gear && k != null ? gear.weapons[k] : null; return g ? { f: "w/" + g.f, kind: g.kind } : null; };
+    // skin de arma: a Fúria usa o próprio modelo (ff) quando a skin tem os dois
+    const wpn = (k) => { const g = gear && k != null ? gear.weapons[k] : null; return g ? { f: "w/" + (g.ff && !LIGHT.includes(dressX.race) ? g.ff : g.f), kind: g.kind } : null; };
     if (tab === "mount" || tab === "wing") {
       const g = data.catalog[selX[tab]];
       if (!g) return null;

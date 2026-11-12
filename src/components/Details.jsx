@@ -190,8 +190,9 @@ export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, 
     const cat = g.kind === "sh" ? "shield" : "weapon";
     return (
       <section className="details" aria-live="polite">
-        <div className="label">{t("cat." + cat)} · {who}</div>
+        <div className="label">{t(g.skin ? "cat.wskin" : "cat." + cat)} · {who}</div>
         <h2>{g.name}</h2>
+        {g.skin && <p className="desc">{t("det.skin")}</p>}
         <p className="desc">{t("det.stance", { k: t("kind." + g.kind) })}</p>
         <div className="label">{t("det.items")}</div>
         <Items items={g.items} t={t} gear />

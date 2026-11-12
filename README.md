@@ -44,7 +44,7 @@ Vercel Web Analytics, ligado só no build da Vercel (`VERCEL=1` → `VITE_VERCEL
 
 ## Dados
 
-`public/data/` contém os modelos e texturas extraídos do cliente do jogo (data.spk de 12/10/2026), já convertidos:
+`public/data/` contém os modelos e texturas extraídos do cliente do jogo (data.spk de 11/11/2026), já convertidos:
 
 - `catalog.json` — índice: visuais (montarias, asas, pets), fantasias, personagens base e os itens com cada visual (atributos e descrição em PT).
 - `m/NNN.json` — montaria/asa/pet: malhas com esqueleto, animações (parado/andando/correndo), texturas em JPEG embutido e, nas montarias, o osso da sela por raça.
@@ -54,6 +54,7 @@ Vercel Web Analytics, ligado só no build da Vercel (`VERCEL=1` → `VITE_VERCEL
 - `gear.json` — sets (peças, bônus por quantidade de peças vestidas) e armas/escudos agrupados por visual, com nomes e descrições em PT/ES/EN. O cliente só tem o nome do set em inglês.
 - `s/NNN/<code>.json` — peças de armadura de um set por raça/gênero (trocam só as vagas que o set tem; o elmo esconde o cabelo).
 - `w/NNNN.json` — arma ou escudo: malha estática presa ao osso da mão.
+- Skins de arma (itens dos tipos 201–214, cliente de 11/11/2026): entram em `gear.json` como armas com `skin: 1`, uma por skin e tipo-base (uma skin de "espada" tem a versão de uma mão e a de duas). O modelo vem da tabela `DBWeaponSkinData` (skin → registro do `NN.ITM` da Luz e da Fúria): `f` é o arquivo da Luz (ou o único que existe) e `ff` o da Fúria, que a vitrine usa em Vail e Deatheater. Geradas por `add_weapon_skins.py` (pasta privada de extração), que deve rodar de novo depois de `prepare_gear.py`.
 - `c/<code>-st.json` — posturas com arma do personagem (uma mão, duas mãos, duas armas, lança, arco…), qual postura cada tipo de arma usa e os ossos das mãos.
 - Para atualizar sets e armas a partir de uma nova extração: `python scripts/prepare_gear.py <pasta site_gear>`.
 - Personagens e fantasias do corpo 1 extraídos à parte: `python scripts/merge_body1.py <pasta>` (casa as fantasias pelo item e acrescenta os personagens no `catalog.json`).

@@ -12,7 +12,7 @@ function sub(g, t) {
   const n = (g.items || []).length;
   const count = n === 1 ? t("list.one") : t("list.many", { n });
   if (g.cat === "set") return `${t(g.f ? "set.armor" : "set.acc")} · ${count}`;
-  if (g.cat === "weapon") return `${cap(t("kind." + g.kind))} · ${count}`;
+  if (g.cat === "weapon") return `${g.skin ? t("list.skin") + " · " : ""}${cap(t("kind." + g.kind))} · ${count}`;
   return count;
 }
 

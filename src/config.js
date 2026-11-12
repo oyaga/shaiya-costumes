@@ -6,5 +6,5 @@ const baseURI = typeof document !== "undefined" ? document.baseURI : "http://loc
 export const SITE_ROOT = new URL(import.meta.env.BASE_URL, baseURI).href;   // termina em "/"
 export const ROOT_PATH = new URL(SITE_ROOT).pathname;
 export const DATA_BASE = SITE_ROOT + "data/";
-export const DATA_DATE = "12/10/2026";   // data.spk do cliente usado na extração
+export const DATA_DATE = "11/11/2026";   // data.spk do cliente usado na extração
 export const REPO_URL = "https://github.com/oyaga/shaiya-costumes";
