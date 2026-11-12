@@ -197,6 +197,7 @@ export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, 
         <p className="desc">{t("det.stance", { k: t("kind." + g.kind) })}</p>
         <div className="label">{t("det.items")}</div>
         <Items items={g.items} t={t} gear />
+        {g.nd && <p className="desc note">{t("det.nodrop")}</p>}
         <div className="model">{t("det.model", { m: g.entry, a: t("kind." + g.kind) })}</div>
         <div className="btnrow"><button type="button" className="btn primary" onClick={() => onTry(cat, g.k)}>{t("btn.try")}</button></div>
       </section>
