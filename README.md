@@ -48,6 +48,7 @@ Vercel Web Analytics, ligado só no build da Vercel (`VERCEL=1` → `VITE_VERCEL
 
 - `catalog.json` — índice: visuais (montarias, asas, pets), fantasias, personagens base e os itens com cada visual (atributos e descrição em PT).
 - `m/NNN.json` — montaria/asa/pet: malhas com esqueleto, animações (parado/andando/correndo), texturas em JPEG embutido e, nas montarias, o osso da sela por raça.
+- `m/NNN-<raça>.json` — a mesma montaria no modelo de outra raça. O jogo tem uma lista de montarias por raça (`Vehicle_{Hu,El,Vi,De}_01.MON`, mesmos índices) e as montarias clássicas mudam de criatura com a raça de quem monta (a Oyissa é cavalo no Humano e fera nas outras três). Os ossos da sela do item (`arg3`, `arg4`, `arg10`, `arg12` = Humano, Elfo, Vail, Deatheater) valem no modelo daquela raça — usar sempre o modelo do Humano deixava as outras raças fora da sela. No `catalog.json`, `rv: {el, vi, de}` aponta o arquivo das raças que diferem do Humano (raças com o mesmo modelo dividem o arquivo). Gerado por `mount_races.py` (pasta privada de extração), que deve rodar de novo depois de `prepare_data.py`.
 - `c/<code>.json` — personagem base por raça/corpo/gênero (os 16 códigos da tabela acima): corpo, animações e a matriz de encaixe da asa.
 - `k/NNN/<code>.json` — fantasia por variante de raça/corpo/gênero.
 - `mask/masks.json` — máscaras de pintura (`<textura>_M.dds` do jogo, canal vermelho).

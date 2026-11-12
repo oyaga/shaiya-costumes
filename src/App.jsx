@@ -19,6 +19,9 @@ const LAZY_TABS = [...GEAR_TABS, "monster", "map"];                 // + monster
 const DYE_CATS = ["costume", "wing", "pet", "mount"];
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getJSON = (path) => fetch(DATA_BASE + path).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+// Montaria clássica muda de modelo com a raça de quem monta (rv = arquivos das raças que diferem do Humano; os
+// ossos da sela do item valem no modelo daquela raça).
+const mountFile = (g, race) => "m/" + ((g.rv && g.rv[race]) || g.f);
 // Página de item (routes.js): idioma, aba e item vêm do endereço em que o site foi aberto.
 const START = parseRoute(location.pathname.startsWith(ROOT_PATH) ? location.pathname.slice(ROOT_PATH.length) : "");
 
@@ -262,7 +265,7 @@ export default function App() {
       const g = data.catalog[selX[tab]];
       if (!g) return null;
       if (isTransform(g)) return { kind: "single", cat: "mount", file: "m/" + g.f };   // transformação: só a criatura, sem o avatar
-      s[tab] = "m/" + g.f;
+      s[tab] = tab === "mount" ? mountFile(g, dressX.race) : "m/" + g.f;
       return s;
     }
     if (tab === "set") { if (!gear) return null; s.set = setPath(selX.set); return s; }
@@ -278,7 +281,8 @@ export default function App() {
     if (tab === "dress") {
       const mt = dressX.mount != null ? data.catalog[dressX.mount] : null;
       if (isTransform(mt)) return { kind: "single", cat: "mount", file: "m/" + mt.f };   // a transformação substitui o personagem
-      for (const f of ["wing", "pet", "mount"]) { const k = dressX[f]; if (k != null && data.catalog[k]) s[f] = "m/" + data.catalog[k].f; }
+      for (const f of ["wing", "pet"]) { const k = dressX[f]; if (k != null && data.catalog[k]) s[f] = "m/" + data.catalog[k].f; }
+      if (mt) s.mount = mountFile(mt, dressX.race);
       if (s.pet) s.petScale = data.catalog[dressX.pet].sc || 1;   // escala do jogo (pets: modelo grande × escala pequena)
       if (!s.costume) s.set = setPath(dressX.set);   // a fantasia cobre a armadura, como no jogo
       const w = wpn(dressX.weapon), sh = wpn(dressX.shield);
