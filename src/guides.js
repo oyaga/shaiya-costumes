@@ -48,14 +48,14 @@ export const GUIDES = [
       "4 new wings, Krampus, the event map and fishing",
     ],
     desc: [
-      "Guia do Natal 2026 em Shaiya: as 4 asas novas e como forjá-las, o Krampus, o mapa do evento em 3 faixas, a pesca e onde ficam os NPCs.",
-      "Guía de Navidad 2026 en Shaiya: las 4 alas nuevas y cómo forjarlas, Krampus, el mapa del evento en 3 rangos, la pesca y dónde están los NPC.",
-      "Shaiya Christmas 2026 guide: the 4 new wings and how to forge them, Krampus, the 3-tier event map, fishing and where the NPCs are.",
+      "Guia do Natal 2026 em Shaiya: as 4 asas novas, o Papai Noel em Apulune, o Krampus, o mapa do evento em 3 faixas, a pesca e onde ficam os NPCs.",
+      "Guía de Navidad 2026 en Shaiya: las 4 alas nuevas, Papá Noel en Apulune, Krampus, el mapa del evento en 3 rangos, la pesca y dónde están los NPC.",
+      "Shaiya Christmas 2026 guide: the 4 new wings, Santa Claus in Apulune, Krampus, the 3-tier event map, fishing and where the NPCs are.",
     ],
     intro: [
-      "A atualização de 1º de dezembro de 2026 trouxe o evento de Natal: quatro asas novas que o Papai Noel forja, o Krampus, um mapa de evento em três faixas de nível e a pesca. Este guia junta o que o cliente do jogo traz e o que os jogadores já confirmaram.",
-      "La actualización del 1 de diciembre de 2026 trajo el evento de Navidad: cuatro alas nuevas que forja Papá Noel, Krampus, un mapa de evento en tres rangos de nivel y la pesca. Esta guía reúne lo que trae el cliente del juego y lo que los jugadores ya confirmaron.",
-      "The December 1, 2026 update brought the Christmas event: four new wings forged by Santa Claus, Krampus, a three-tier event map and fishing. This guide gathers what the game client contains and what players have already confirmed.",
+      "A atualização de 1º de dezembro de 2026 trouxe o evento de Natal: quatro asas novas, o Papai Noel em Apulune, o Krampus, um mapa de evento em três faixas de nível e a pesca. Este guia junta o que o cliente do jogo traz e o que os jogadores já confirmaram.",
+      "La actualización del 1 de diciembre de 2026 trajo el evento de Navidad: cuatro alas nuevas, Papá Noel en Apulune, Krampus, un mapa de evento en tres rangos de nivel y la pesca. Esta guía reúne lo que trae el cliente del juego y lo que los jugadores ya confirmaron.",
+      "The December 1, 2026 update brought the Christmas event: four new wings, Santa Claus in Apulune, Krampus, a three-tier event map and fishing. This guide gathers what the game client contains and what players have already confirmed.",
     ],
     sections: [
       {
@@ -81,13 +81,27 @@ export const GUIDES = [
         ],
       },
       {
-        id: "receita",
-        h: ["Como conseguir as asas", "Cómo conseguir las alas", "How to get the wings"],
+        id: "papai-noel",
+        h: ["Papai Noel e as asas", "Papá Noel y las alas", "Santa Claus and the wings"],
         body: [
           { p: [
-            "O Papai Noel forja as asas de Natal. Leve a ele:",
-            "Papá Noel forja las alas de Navidad. Llévale:",
-            "Santa Claus forges the Christmas wings. Bring him:",
+            "O Papai Noel fica no **centro da praça de Apulune** (Luz). Por enquanto ele só tem uma quest, que **troca peixes por** {item:148-1} (veja a pesca mais abaixo).",
+            "Papá Noel está en el **centro de la plaza de Apulune** (Luz). Por ahora solo tiene una misión, que **canjea peces por** {item:148-1} (mira la pesca más abajo).",
+            "Santa Claus is in the **middle of Apulune's square** (Light). For now he only has one quest, which **trades fish for** {item:148-1} (see fishing below).",
+          ] },
+          { spots: [
+            { map: 35, x: 510, z: 334, label: ["Apulune (Luz) · Papai Noel", "Apulune (Luz) · Papá Noel", "Apulune (Light) · Santa Claus"] },
+            { map: 36, x: 525, z: 470, label: ["Iris (Fúria) · NPC novo, deve ser o mesmo", "Iris (Furia) · NPC nuevo, debe ser el mismo", "Iris (Fury) · new NPC, likely the same"] },
+          ] },
+          { p: [
+            "Na Fúria, o NPC novo no centro da praça de Iris está no mesmo lugar e deve ser o mesmo Papai Noel, mas isso ainda não foi confirmado.",
+            "En la Furia, el NPC nuevo en el centro de la plaza de Iris está en el mismo lugar y debe ser el mismo Papá Noel, pero aún no está confirmado.",
+            "For Fury, the new NPC in the middle of Iris's square is in the same spot and should be the same Santa, but this hasn't been confirmed yet.",
+          ] },
+          { p: [
+            "As descrições dos itens dizem que é o Papai Noel quem forja as asas de Natal, em troca de:",
+            "Las descripciones de los objetos dicen que es Papá Noel quien forja las alas de Navidad, a cambio de:",
+            "The item descriptions say Santa is the one who forges the Christmas wings, in exchange for:",
           ] },
           { list: [
             ["**1×** {item:148-6}", "**1×** {item:148-6}", "**1×** {item:148-6}"],
@@ -115,9 +129,9 @@ export const GUIDES = [
                 "Everyone who fights {mob:5404} gets some; sometimes they come from fishing.",
               ]],
               ["{item:148-1}", [
-                "Obtida durante o evento de Natal.",
-                "Se consigue durante el evento de Navidad.",
-                "Obtained during the Christmas event.",
+                "Na quest do Papai Noel em Apulune, trocando peixes.",
+                "En la misión de Papá Noel en Apulune, canjeando peces.",
+                "From Santa's quest in Apulune, by trading fish.",
               ]],
               ["{item:148-9}", [
                 "Vendido na Loja de Itens.",
@@ -127,9 +141,9 @@ export const GUIDES = [
             ],
           } },
           { note: [
-            "O jogo não diz como escolher qual das quatro asas você recebe.",
-            "El juego no dice cómo elegir cuál de las cuatro alas recibes.",
-            "The game doesn't say how to choose which of the four wings you get.",
+            "A forja das asas ainda não aparece no Papai Noel: por enquanto ele só troca peixes por estrelas. Ela pode chegar mais para a frente no evento. O jogo também não diz como escolher qual das quatro asas você recebe.",
+            "La forja de las alas todavía no aparece en Papá Noel: por ahora solo canjea peces por estrellas. Puede llegar más adelante en el evento. El juego tampoco dice cómo elegir cuál de las cuatro alas recibes.",
+            "Wing forging doesn't show up on Santa yet: for now he only trades fish for stars. It may come later in the event. The game also doesn't say how to choose which of the four wings you get.",
           ] },
         ],
       },
@@ -158,9 +172,9 @@ export const GUIDES = [
         h: ["Mapa do evento", "Mapa del evento", "Event map"],
         body: [
           { p: [
-            "O evento usa o mesmo mapa de inverno em três faixas de nível. A saída dos três leva a Apulune (Luz) e Iris (Fúria), e um teleportador novo apareceu no centro da praça dessas cidades, ao lado de um NPC novo: deve ser a entrada.",
-            "El evento usa el mismo mapa de invierno en tres rangos de nivel. La salida de los tres lleva a Apulune (Luz) e Iris (Furia), y apareció un teletransportador nuevo en el centro de la plaza de esas ciudades, junto a un NPC nuevo: debe ser la entrada.",
-            "The event uses the same winter map in three level tiers. All three exit to Apulune (Light) and Iris (Fury), and a new teleporter appeared in the middle of those cities' squares, next to a new NPC: it should be the entrance.",
+            "O evento usa o mesmo mapa de inverno em três faixas de nível. A saída dos três leva a Apulune (Luz) e Iris (Fúria), e um teleportador novo apareceu no centro da praça dessas cidades, ao lado do Papai Noel (veja o mapa acima): deve ser a entrada.",
+            "El evento usa el mismo mapa de invierno en tres rangos de nivel. La salida de los tres lleva a Apulune (Luz) e Iris (Furia), y apareció un teletransportador nuevo en el centro de la plaza de esas ciudades, junto a Papá Noel (mira el mapa de arriba): debe ser la entrada.",
+            "The event uses the same winter map in three level tiers. All three exit to Apulune (Light) and Iris (Fury), and a new teleporter appeared in the middle of those cities' squares, next to Santa (see the map above): it should be the entrance.",
           ] },
           { table: {
             head: [["Faixa", "Rango", "Tier"], ["Mapa", "Mapa", "Map"], ["Monstros", "Monstruos", "Monsters"]],
@@ -170,10 +184,6 @@ export const GUIDES = [
               [["Nível 80", "Nivel 80", "Level 80"], "{map:110}", "{mob:3607} · {mob:3608} · {mob:3611} · {mob:3612}"],
             ],
           } },
-          { spots: [
-            { map: 35, x: 510, z: 334, label: ["Apulune (Luz) · centro da praça", "Apulune (Luz) · centro de la plaza", "Apulune (Light) · middle of the square"] },
-            { map: 36, x: 525, z: 470, label: ["Iris (Fúria) · praça redonda", "Iris (Furia) · plaza redonda", "Iris (Fury) · round square"] },
-          ] },
           { p: [
             "Os Invocadores do Frio soltam o {item:148-3}, que só existe nesses Reinos do Inverno.",
             "Los Conjuradores del frío sueltan la {item:148-3}, que solo existe en estos Reinos del Invierno.",
@@ -201,6 +211,11 @@ export const GUIDES = [
               "Cada lanzamiento gasta 1 cebo.",
               "Each cast uses 1 bait.",
             ],
+            [
+              "Leve os peixes ao Papai Noel em Apulune: a quest dele troca peixes por {item:148-1}.",
+              "Lleva los peces a Papá Noel en Apulune: su misión canjea peces por {item:148-1}.",
+              "Take the fish to Santa in Apulune: his quest trades fish for {item:148-1}.",
+            ],
           ] },
           { spots: [
             { map: 1, x: 927, z: 784, label: ["Erina · Keolloseu", "Erina · Keolloseu", "Erina · Keolloseu"] },
@@ -211,9 +226,9 @@ export const GUIDES = [
             rows: [["{item:149-4}", 600], ["{item:149-8}", 250], ["{item:149-5}", 90], ["{item:149-6}", 90], ["{item:149-3}", 40], ["{item:149-7}", 40]],
           } },
           { p: [
-            "Durante o Natal a pesca também pode dar {item:148-8} e, bem raramente, {item:148-7}. Com a isca a 200, só a Carpa e o Robalo dão lucro sozinhos: no Natal, o que vale a pena são as penas e as garras.",
-            "Durante la Navidad la pesca también puede dar {item:148-8} y, muy rara vez, {item:148-7}. Con el cebo a 200, solo la Carpa y la Lubina dan ganancia por sí solas: en Navidad lo que vale la pena son las plumas y las garras.",
-            "During Christmas, fishing can also give {item:148-8} and, very rarely, {item:148-7}. With bait at 200, only the Carp and the Bass make a profit on their own: at Christmas, the feathers and claws are what make it worth it.",
+            "Além de vender aos mercadores, no Natal os peixes viram {item:148-1} com o Papai Noel. A pesca também pode dar {item:148-8} e, bem raramente, {item:148-7}.",
+            "Además de venderlos a los mercaderes, en Navidad los peces se convierten en {item:148-1} con Papá Noel. La pesca también puede dar {item:148-8} y, muy rara vez, {item:148-7}.",
+            "Besides selling them to merchants, at Christmas fish turn into {item:148-1} with Santa. Fishing can also give {item:148-8} and, very rarely, {item:148-7}.",
           ] },
         ],
       },
@@ -242,9 +257,9 @@ export const GUIDES = [
       },
     ],
     source: [
-      "Fontes: textos e arquivos do cliente de 01/12/2026 e o que os jogadores confirmaram (vara e isca em Keolloseu). O servidor pode mudar quantidades, chances e lugares.",
-      "Fuentes: textos y archivos del cliente del 01/12/2026 y lo que confirmaron los jugadores (caña y cebo en Keolloseu). El servidor puede cambiar cantidades, probabilidades y lugares.",
-      "Sources: client texts and files from December 1, 2026, plus what players have confirmed (rod and bait in Keolloseu). The server may change amounts, chances and places.",
+      "Fontes: textos e arquivos do cliente de 01/12/2026 e o que os jogadores confirmaram (vara e isca em Keolloseu; o Papai Noel em Apulune, com a troca de peixes por estrelas). O servidor pode mudar quantidades, chances e lugares.",
+      "Fuentes: textos y archivos del cliente del 01/12/2026 y lo que confirmaron los jugadores (caña y cebo en Keolloseu; Papá Noel en Apulune, con el canje de peces por estrellas). El servidor puede cambiar cantidades, probabilidades y lugares.",
+      "Sources: client texts and files from December 1, 2026, plus what players have confirmed (rod and bait in Keolloseu; Santa in Apulune, trading fish for stars). The server may change amounts, chances and places.",
     ],
   },
 ];
