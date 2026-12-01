@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { makeT, HTML_LANG } from "../src/i18n.js";
 import { statChips, mobSummary, mobVariant, visualName, LANG_IX, mapName, mapSummary, lvText } from "../src/catalog.js";
 import { MAIN_SITE, ROUTE_LANGS, ROUTE_CATS, itemId, itemPath, catPath, homePath } from "../src/routes.js";
+import { GUIDES, ITEM_NAMES, parseRich, pick, guideDate } from "../src/guides.js";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(repo, "dist");
@@ -67,9 +68,11 @@ function buildLists(lang) {
     pet: other.filter((g) => g.cat === "pet"),
     monster: MOBS.map((g) => ({ cat: "monster", raw: g, name: g.name[li] || g.name[0], desc: "", items: [] })),
     map: MAPS.map((g) => ({ cat: "map", raw: g, name: mapName(g, makeT(lang), li), desc: "", items: [] })),
+    guide: GUIDES.map((g) => ({ cat: "guide", raw: g, name: pick(g.title, li), desc: pick(g.desc, li), items: [] })),
   };
   for (const c of ROUTE_CATS) {
     if (c === "map") out[c].sort((x, y) => x.raw.id - y.raw.id);   // mapas: pela ordem do jogo
+    else if (c === "guide") { /* guias: a ordem de GUIDES (do mais novo) */ }
     else out[c].sort((x, y) => sortKey(x).localeCompare(sortKey(y), lang, { sensitivity: "base" }));
     for (const g of out[c]) {
       g.id = itemId(c, g.raw);
@@ -95,7 +98,7 @@ function swap(html, re, to, what) {
   return html.replace(re, to);
 }
 
-function render({ lang, rel, title, desc, alts, crumbs, body }) {
+function render({ lang, rel, title, desc, alts, crumbs, body, image }) {
   const depth = rel.split("/").filter(Boolean).length;
   const url = SITE + rel;
   const head = [];
@@ -105,8 +108,10 @@ function render({ lang, rel, title, desc, alts, crumbs, body }) {
   head.push(`<meta property="og:type" content="website" />`, `<meta property="og:site_name" content="Galeria Shaiya" />`,
     `<meta property="og:title" content="${esc(title)}" />`, `<meta property="og:description" content="${esc(desc)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`, `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
-    `<meta name="twitter:card" content="${HAS_OG ? "summary_large_image" : "summary"}" />`);
-  if (HAS_OG) head.push(`<meta property="og:image" content="${esc(SITE)}og.jpg" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`);
+    `<meta name="twitter:card" content="${HAS_OG || image ? "summary_large_image" : "summary"}" />`);
+  // imagem própria da página (guias: public/guides/…, 1200x630) ou a geral do site
+  const img = image && fs.existsSync(path.join(dist, image)) ? image : HAS_OG ? "og.jpg" : null;
+  if (img) head.push(`<meta property="og:image" content="${esc(SITE + img)}" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`);
   if (crumbs.length > 1) {
     const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: SITE + c.rel })) };
@@ -131,6 +136,65 @@ const langLinks = (t, alts, lang) => {
   return links.length ? `<p class="crumbs">${esc(t("seo.langs"))}: ${links.join(" · ")}</p>` : "";
 };
 
+// ── guia (aba Guias): o mesmo conteúdo de components/Guide.jsx, em HTML estático ──────────────
+const NUM_LOCALE = { pt: "pt-BR", es: "es", en: "en" };
+function guideHtml(G, lang, rel) {
+  const li = LANG_IX[lang], t = makeT(lang), L = LISTS[lang];
+  const ref = (kind, id) => {
+    if (kind === "wing") { const g = L.wing.find((x) => x.id === id); return g && { name: g.name, rel: g.rel, ic: g.raw.ic }; }
+    if (kind === "mob") { const g = MOBBY[lang][+id]; return g && { name: g.name, rel: g.rel }; }
+    if (kind === "map") { const g = MAPBY[lang][+id]; return g && { name: g.name, rel: g.rel, size: g.raw.size }; }
+    return null;
+  };
+  const rich = (text) => parseRich(pick(text, li)).map((p) => {
+    if (p.s != null) return esc(p.s);
+    if (p.b != null) return `<strong>${esc(p.b)}</strong>`;
+    if (p.ref === "item") return `<b class="gitem">${esc(pick(ITEM_NAMES[p.id] || ["?"], li))}</b>`;
+    const r = ref(p.ref, p.id);
+    return r ? `<a href="${esc(r.rel)}">${esc(r.name)}</a>` : "?";
+  }).join("");
+  const cell = (v) => (typeof v === "number" ? v.toLocaleString(NUM_LOCALE[lang]) : rich(v));
+  const icon = (ic, size) => {
+    if (!ic) return "";
+    const n = ic[1] - 1;
+    return `<span class="ico" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(data/icons/${ic[0]}.webp);background-size:${size * 16}px auto;background-position:${-(n % 16) * size}px ${-Math.floor(n / 16) * size}px"></span>`;
+  };
+  const spot = (s) => {
+    const r = ref("map", s.map), S = (r && r.size) || 1024, w = S * (S >= 2048 ? 0.2 : 0.36), cx = s.x, cy = S - s.z;   // o mesmo recorte do Guide.jsx
+    const vx = Math.min(S - w, Math.max(0, cx - w / 2)), vy = Math.min(S - w, Math.max(0, cy - w / 2));
+    const label = pick(s.label, li), xy = t("guide.coords", { x: s.x, z: s.z });
+    return `<figure class="gspot"><svg viewBox="${vx} ${vy} ${w} ${w}" role="img" aria-label="${esc(label)} — ${esc(xy)}">`
+      + `<image href="data/map/${s.map}.webp" x="0" y="0" width="${S}" height="${S}" />`
+      + `<circle class="gspot-ring" cx="${cx}" cy="${cy}" r="${w * 0.07}" /><circle class="gspot-dot" cx="${cx}" cy="${cy}" r="${w * 0.018}" /></svg>`
+      + `<figcaption><span class="gspot-l">${esc(label)}</span><span class="gspot-c">${esc(xy)}</span>`
+      + (r ? `<a class="chip link" href="${esc(r.rel)}">${esc(t("guide.open_map"))}</a>` : "") + `</figcaption></figure>`;
+  };
+  const block = (b) => {
+    if (b.p) return `<p>${rich(b.p)}</p>`;
+    if (b.note) return `<p class="gnote">${rich(b.note)}</p>`;
+    if (b.list) return `<ul class="glist">${b.list.map((x) => `<li>${rich(x)}</li>`).join("")}</ul>`;
+    if (b.steps) return `<ol class="gsteps">${b.steps.map((x) => `<li>${rich(x)}</li>`).join("")}</ol>`;
+    if (b.spots) return `<div class="gspots">${b.spots.map(spot).join("")}</div>`;
+    if (b.wings) return `<ul class="gcards">${b.wings.map((id) => {
+      const r = ref("wing", id);
+      if (!r) return "";
+      const pic = G.pics && G.pics[id] ? `<a class="gpic" href="${esc(r.rel)}"><img src="${esc(G.pics[id])}" alt="${esc(r.name)}" loading="lazy" width="560" height="420" /></a>` : "";
+      return `<li class="gcard">${pic}<div class="gcard-hd">${icon(r.ic, 40)}<a class="gname" href="${esc(r.rel)}">${esc(r.name)}</a></div></li>`;
+    }).join("")}</ul>`;
+    if (b.table) {
+      return `<div class="gtable-wrap"><table class="gtable"><thead><tr>${b.table.head.map((h) => `<th scope="col">${esc(pick(h, li))}</th>`).join("")}</tr></thead><tbody>`
+        + b.table.rows.map((row) => `<tr>${row.map((c, j) => (j === 0 ? `<th scope="row">${cell(c)}</th>` : `<td>${cell(c)}</td>`)).join("")}</tr>`).join("")
+        + `</tbody></table></div>`;
+    }
+    return "";
+  };
+  return `<article class="guide"><header class="ghead"><div class="label">${esc(t("cat.guide"))} · ${esc(t("guide.updated", { date: guideDate(G, lang) }))}</div>`
+    + `<h1>${esc(pick(G.title, li))}</h1><p class="glede">${esc(pick(G.intro, li))}</p>`
+    + `<nav class="gtoc" aria-label="${esc(t("guide.toc"))}">${G.sections.map((s) => `<a class="chip link" href="${esc(rel)}#g-${s.id}">${esc(pick(s.h, li))}</a>`).join("")}</nav></header>`   // com <base>, "#x" sozinho iria para a inicial
+    + G.sections.map((s) => `<section id="g-${s.id}" class="gsec"><h2>${esc(pick(s.h, li))}</h2>${s.body.map(block).join("")}</section>`).join("")
+    + (G.source ? `<p class="gsource">${esc(pick(G.source, li))}</p>` : "") + `</article>`;
+}
+
 // ── páginas ───────────────────────────────────────────────────────────────────────────────────
 const homeAlts = Object.fromEntries(ROUTE_LANGS.map((l) => [l, homePath(l)]));
 for (const lang of ROUTE_LANGS) {
@@ -151,11 +215,12 @@ for (const lang of ROUTE_LANGS) {
     const catCrumb = { name: t("tab." + c), rel: catPath(lang, c) };
     const catAlts = Object.fromEntries(ROUTE_LANGS.map((l) => [l, catPath(l, c)]));
 
-    // categoria: todos os itens
-    const catDesc = t(c === "map" ? "seo.cat_desc_map" : "seo.cat_desc", { tab: t("tab." + c), n: list.length });
+    // categoria: todos os itens (mapas e guias têm textos próprios)
+    const own = (k) => (c === "map" || c === "guide" ? `${k}_${c}` : k);
+    const catDesc = t(own("seo.cat_desc"), { tab: t("tab." + c), n: list.length });
     render({
       lang, rel: catCrumb.rel,
-      title: t(c === "map" ? "seo.cat_title_map" : "seo.cat_title", { tab: t("tab." + c) }),
+      title: t(own("seo.cat_title"), { tab: t("tab." + c) }),
       desc: catDesc,
       alts: catAlts, crumbs: [home, catCrumb],
       body: `<div class="wrap seo"><header>${crumbHtml([home, catCrumb])}<h1>${esc(t("tab." + c))}</h1>`
@@ -168,6 +233,16 @@ for (const lang of ROUTE_LANGS) {
     // item
     list.forEach((g, i) => {
       const crumbs = [home, catCrumb, { name: g.name, rel: g.rel }];
+      if (c === "guide") {
+        const alts = ALT[c][g.id];
+        render({
+          lang, rel: g.rel, title: t("seo.item_title_guide", { name: g.name }), desc: clip(oneLine(g.desc), 158), alts, crumbs,
+          image: g.raw.og ? g.raw.og.replace("{lang}", lang) : null,
+          body: `<div class="wrap seo"><header>${crumbHtml(crumbs)}</header>${guideHtml(g.raw, lang, g.rel)}${langLinks(t, alts, lang)}</div>`,
+        });
+        if (lang === "pt") sitemap.push({ alts });
+        return;
+      }
       const gearCat = c === "set" || c === "weapon", isMob = c === "monster", isMap = c === "map";
       const mobLinks = isMap ? g.raw.m.map(([id, n, a]) => [MOBBY[lang][id], n, a]).filter((x) => x[0]) : [];
       const versions = isMap

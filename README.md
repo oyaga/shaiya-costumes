@@ -1,6 +1,6 @@
 # Galeria Shaiya
 
-Catálogo 3D não oficial de **fantasias, sets, armas, montarias, asas, pets, monstros e mapas** de Shaiya, com animação, provador (monte o visual completo por raça, classe e gênero, com set, arma e escudo na mão) e pintura (a tintura do jogo, reproduzida do shader do cliente).
+Catálogo 3D não oficial de **fantasias, sets, armas, montarias, asas, pets, monstros e mapas** de Shaiya, com animação, provador (monte o visual completo por raça, classe e gênero, com set, arma e escudo na mão), pintura (a tintura do jogo, reproduzida do shader do cliente) e **guias** de eventos.
 
 Cada raça joga três classes, e a classe escolhe o corpo do personagem — por isso o mesmo set veste diferente no Ranger e no Mago, que são Elfos:
 
@@ -38,13 +38,17 @@ O número no fim é o id do item no jogo (tipo-id; set = id do set), então o en
 
 Os links absolutos (canônico, sitemap, imagem) usam, nesta ordem: `SITE_URL`, o domínio de produção que a Vercel informa no build (`VERCEL_PROJECT_PRODUCTION_URL` — acompanha um domínio próprio, se o projeto ganhar um) ou `MAIN_SITE` em `src/routes.js` (`https://shaiya-costumes.vercel.app/`). O build do GitHub Pages também aponta para a Vercel.
 
+## Guias
+
+A aba **Guias** traz eventos, dicas e tutoriais (o primeiro: Natal 2026). O conteúdo fica em `src/guides.js`, nos três idiomas, e o mesmo arquivo serve ao app (`src/components/Guide.jsx`) e às páginas geradas (`scripts/prerender.mjs`). Os textos citam asas, monstros e mapas por marcas como `{wing:121-200}`, `{mob:5404}` e `{map:131}`, que viram o nome oficial do idioma e um link para a página do item; materiais sem página usam `{item:148-6}` com os nomes de `ITEM_NAMES`. O endereço é só o nome do guia (`guia/natal-2026/`, `es/guia/navidad-2026/`, `en/guide/christmas-2026/`). Fotos e a imagem de compartilhamento de cada idioma (1200×630) ficam em `public/guides/<guia>/`. Enquanto não passa a data `until` do guia, o topo do site mostra um aviso com o link.
+
 ## Analytics
 
 Vercel Web Analytics, ligado só no build da Vercel (`VERCEL=1` → `VITE_VERCEL` em `vite.config.js`); a cópia do GitHub Pages fica sem. Conta uma visita por página aberta (o endereço em que a pessoa chegou), não cada item clicado — o plano grátis tem 50 mil eventos por mês. Precisa estar ativado no painel da Vercel (Analytics → Enable).
 
 ## Dados
 
-`public/data/` contém os modelos e texturas extraídos do cliente do jogo (data.spk de 11/11/2026), já convertidos:
+`public/data/` contém os modelos e texturas extraídos do cliente do jogo (data.spk de 01/12/2026), já convertidos:
 
 - `catalog.json` — índice: visuais (montarias, asas, pets), fantasias, personagens base e os itens com cada visual (atributos e descrição em PT).
 - `m/NNN.json` — montaria/asa/pet: malhas com esqueleto, animações (parado/andando/correndo), texturas em JPEG embutido e, nas montarias, o osso da sela por raça.

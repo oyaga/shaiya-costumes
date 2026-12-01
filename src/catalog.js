@@ -1,5 +1,5 @@
 // Constantes e helpers do catálogo (sem React, sem three). Rótulos vêm de i18n.js (t).
-export const TABS = ["dress", "costume", "set", "weapon", "mount", "wing", "pet", "monster", "map"];
+export const TABS = ["dress", "costume", "set", "weapon", "mount", "wing", "pet", "monster", "map", "guide"];
 export const RACES = ["hu", "el", "vi", "de"];
 export const SEXES = ["m", "f"];
 // Modelo do personagem por raça → corpo → gênero. Cada raça tem 2 corpos e a CLASSE escolhe qual: corpo 0 =

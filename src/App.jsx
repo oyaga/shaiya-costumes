@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TABS, charCode, raceClasses, LANG_IX, CLASSES, LIGHT, gearFits, norm, visualName, isTransform, mapName } from "./catalog.js";
-import { DATA_BASE, DATA_DATE, REPO_URL, ROOT_PATH } from "./config.js";
+import { DATA_BASE, DATA_DATE, REPO_URL, ROOT_PATH, SITE_ROOT } from "./config.js";
 import { LANGS, HTML_LANG, makeT, initialLang, saveLang } from "./i18n.js";
 import { ROUTE_CATS, parseRoute, itemId, itemPath, catPath, homePath } from "./routes.js";
+import { GUIDES, featuredGuide, pick, guideDate } from "./guides.js";
+import Guide from "./components/Guide.jsx";
 import Toolbar from "./components/Toolbar.jsx";
 import List from "./components/List.jsx";
 import DressForm from "./components/DressForm.jsx";
@@ -50,8 +52,8 @@ export default function App() {
   // comparar: dois lados A e B lado a lado; o lado "ativo" recebe os cliques da lista, do provador, da pintura e da raça/classe.
   const [cmp, setCmp] = useState(false);
   const [side, setSide] = useState("A");
-  const [sel, setSel] = useState({ costume: 0, set: null, weapon: null, mount: null, wing: null, pet: null, monster: null, map: null });   // seleção das abas de catálogo
-  const [selB, setSelB] = useState({ costume: 0, set: null, weapon: null, mount: null, wing: null, pet: null, monster: null, map: null });
+  const [sel, setSel] = useState({ costume: 0, set: null, weapon: null, mount: null, wing: null, pet: null, monster: null, map: null, guide: 0 });   // seleção das abas de catálogo
+  const [selB, setSelB] = useState({ costume: 0, set: null, weapon: null, mount: null, wing: null, pet: null, monster: null, map: null, guide: 0 });
   // Sem ?cls=/?sex= no endereço, o provador abre com classe e gênero sorteados (e visual sorteado, ver abaixo);
   // com eles, abre exatamente na classe/gênero pedidos.
   const initialDress = () => {
@@ -89,14 +91,17 @@ export default function App() {
         setDress((s) => ({ ...s, ...dressSeed }));
         setDressB((s) => ({ ...s, ...dressSeed }));
         const first = (c) => (byCat(c)[0] ? byCat(c)[0].k : null);
-        const next = { costume: 0, set: null, weapon: null, mount: first("mount"), wing: first("wing"), pet: first("pet"), monster: null, map: null };
+        const next = { costume: 0, set: null, weapon: null, mount: first("mount"), wing: first("wing"), pet: first("pet"), monster: null, map: null, guide: 0 };
         const h = location.hash.slice(1), m = h.match(/^(costume|set|weapon|mount|wing|pet)-(\d+)$/);
         if (m) { setTab(m[1]); next[m[1]] = +m[2]; }
         else if (TABS.includes(h)) setTab(h);
         const r = routeRef.current;
         if (r) {
           setTab(r.cat);
-          if (!LAZY_TABS.includes(r.cat)) {
+          if (r.cat === "guide") {
+            next.guide = Math.max(0, GUIDES.findIndex((g) => g.id === r.id));
+            routeRef.current = null;
+          } else if (!LAZY_TABS.includes(r.cat)) {
             const g = r.id && byCat(r.cat).find((x) => itemId(r.cat, x) === r.id);
             if (g) next[r.cat] = g.k;
             routeRef.current = null;
@@ -191,8 +196,10 @@ export default function App() {
       pet: sorted(loc.catalog.filter((g) => g.cat === "pet")),
       monster: mobL ? sorted(mobL) : [],
       map: mapL || [],
+      // guias: do mais novo para o mais antigo (a ordem de GUIDES)
+      guide: GUIDES.map((g, k) => ({ k, id: g.id, cat: "guide", name: pick(g.title, li), date: guideDate(g, lang), hay: norm(g.title.join(" ")) })),
     };
-  }, [loc, gearL, mobL, mapL, lang]);
+  }, [loc, gearL, mobL, mapL, lang, li]);
 
   // set/arma/monstro do endereço: abre quando o gear.json / monsters.json chega (null = carregando, false = falhou)
   useEffect(() => {
@@ -226,10 +233,10 @@ export default function App() {
       const g = sel[tab] != null ? lists[tab].find((x) => x.k === sel[tab]) : null;
       if (g) {
         path = itemPath(lang, tab, g.slug || g.name, itemId(tab, g));
-        title = t(tab === "map" ? "seo.item_title_map" : "seo.item_title", { name: g.name, cat: t("cat." + tab) });
+        title = t(tab === "map" || tab === "guide" ? `seo.item_title_${tab}` : "seo.item_title", { name: g.name, cat: t("cat." + tab) });
       } else {
         path = catPath(lang, tab);
-        title = t(tab === "map" ? "seo.cat_title_map" : "seo.cat_title", { tab: t("tab." + tab) });
+        title = t(tab === "map" || tab === "guide" ? `seo.cat_title_${tab}` : "seo.cat_title", { tab: t("tab." + tab) });
       }
     }
     history.replaceState(null, "", ROOT_PATH + path + location.search + (tab === "dress" ? "#dress" : ""));
@@ -366,7 +373,38 @@ export default function App() {
   const hlHere = curMap && hl != null && curMap.m.some((x) => x[0] === hl) ? hl : null;   // só destaca onde o monstro aparece
   const mapsApi = { byId: mapsById, mobById, appears, hl: hlHere, onHl: setHl, onGoMap, onGoMob };
   const lazyWait = LAZY_TABS.includes(tab) && !lazySrc(tab);
-  const counts = Object.fromEntries(["costume", "set", "weapon", "mount", "wing", "pet", "monster", "map"].map((c) => [c, LAZY_TABS.includes(c) && !lazySrc(c) ? "…" : lists ? lists[c].length : 0]));
+  const counts = Object.fromEntries(["costume", "set", "weapon", "mount", "wing", "pet", "monster", "map", "guide"].map((c) => [c, LAZY_TABS.includes(c) && !lazySrc(c) ? "…" : lists ? lists[c].length : 0]));
+
+  // guias: marca {wing|mob|map:id} → item do site (nome no idioma, endereço da página e índice para abrir no app)
+  const guideRef = useCallback((kind, id) => {
+    if (!lists) return null;
+    if (kind === "wing") {
+      const g = lists.wing.find((x) => itemId("wing", x) === id);
+      return g ? { cat: "wing", k: g.k, name: g.name, ic: g.ic, href: ROOT_PATH + itemPath(lang, "wing", g.slug || g.name, id) } : null;
+    }
+    if (kind === "mob") {
+      const g = lists.monster.find((x) => String(x.id) === id);
+      return g ? { cat: "monster", k: g.k, name: g.name, href: ROOT_PATH + itemPath(lang, "monster", g.name, id) } : null;
+    }
+    if (kind === "map") {
+      const g = mapsById[+id];
+      return g ? { cat: "map", k: g.k, name: g.name, size: g.size, href: ROOT_PATH + itemPath(lang, "map", g.name, id) } : null;
+    }
+    return null;
+  }, [lists, mapsById, lang]);
+  // sair do guia para um item: abre a aba com ele selecionado e volta ao topo (a vitrine fica lá)
+  const onOpen = useCallback((cat, k) => {
+    if (cat === "map") onGoMap(k, null);
+    else { setTab(cat); setQ(""); setSel((s) => ({ ...s, [cat]: k })); }
+    window.scrollTo({ top: 0 });
+  }, [onGoMap]);
+  const onTryWing = useCallback((k) => { onTry("wing", k); window.scrollTo({ top: 0 }); }, [onTry]);
+  const feat = featuredGuide();
+  const onFeat = (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setTab("guide"); setQ(""); setSel((s) => ({ ...s, guide: GUIDES.indexOf(feat) }));
+  };
 
   return (
     <div className="wrap">
@@ -381,6 +419,14 @@ export default function App() {
         {data && lists && <Toolbar t={t} tab={tab} onTab={onTab} q={q} onQ={setQ} cls={cls} onCls={onCls} counts={counts} cmp={cmp} onCmp={onCmp} side={side} onSide={setSide} onSwap={onSwap} />}
         <Seg className="langs" label={t("lang")} options={LANGS} value={lang} onChange={setLang} />
       </div>
+
+      {feat && tab !== "guide" && (
+        <a className="promo" href={ROOT_PATH + itemPath(lang, "guide", "", feat.id)} onClick={onFeat}>
+          <svg className="promo-ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.2l3.4.8-1 3.4M20.4 13.8l-3.4-.8 1-3.4M3.6 13.8 7 13l-1-3.4M20.4 10.2 17 11l1 3.4" /></svg>
+          <span className="promo-t"><b>{pick(feat.title, li)}</b> <span>{pick(feat.promo, li)}</span></span>
+          <span className="promo-go">{t("guide.read")} →</span>
+        </a>
+      )}
 
       {error && <p className="notice">{t("load.error", { e: String(error.message || error) })}</p>}
       {!data && !error && <p className="notice">{t("load.catalog")}</p>}
@@ -397,6 +443,13 @@ export default function App() {
                     : t(tab === "monster" ? "load.mobs" : tab === "map" ? "load.maps" : "load.gear")}</p>
                   : <List t={t} tab={tab} rows={rows} cur={curSel[tab]} onSelect={onSelect} />}
             </div>
+            {tab === "guide" ? (
+              <div className="guidecol">
+                {mobs == null || maps == null
+                  ? <p className="notice">{t("st.start")}</p>
+                  : <Guide guide={GUIDES[curSel.guide] || GUIDES[0]} ctx={{ lang, li, t, ref: guideRef, onOpen, onTry: onTryWing, base: SITE_ROOT }} />}
+              </div>
+            ) : (<>
             <div className="viewcol">
               {tab === "map"
                 ? (curMap
@@ -417,6 +470,7 @@ export default function App() {
               {dyeTargets.length > 0 && <DyePanel t={t} targets={dyeTargets} target={target} onTarget={setDyeTarget} dye={curDye} onChange={onDye} hasMask={hasMask} />}
               {!lazyWait && <Details t={t} lang={lang} tab={tab} catalog={loc.catalog} lists={lists} gear={gearL} sel={curSel} dress={curDress} onTry={onTry} maps={mapsApi} />}
             </aside>
+            </>)}
           </div>
         </>
       )}
