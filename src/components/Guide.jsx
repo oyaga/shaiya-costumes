@@ -21,7 +21,11 @@ function Rich({ text, ctx }) {
   return parseRich(pick(text, ctx.li)).map((p, i) => {
     if (p.s != null) return <Fragment key={i}>{p.s}</Fragment>;
     if (p.b != null) return <strong key={i}>{p.b}</strong>;
-    if (p.ref === "item") return <b key={i} className="gitem">{pick(ITEM_NAMES[p.id] || ["?"], ctx.li)}</b>;
+    if (p.ref === "item") {   // item sem página: ícone oficial (quando há) + nome
+      const it = ITEM_NAMES[p.id];
+      if (!it) return <b key={i} className="gitem">?</b>;
+      return <span key={i} className="gitem">{it.ic && <Icon ic={it.ic} size={22} />}<b>{pick(it.n, ctx.li)}</b></span>;
+    }
     const r = ctx.ref(p.ref, p.id);
     return r ? <Go key={i} r={r} onOpen={ctx.onOpen}>{r.name}</Go> : <Fragment key={i}>?</Fragment>;
   });

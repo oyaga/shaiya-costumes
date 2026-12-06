@@ -149,7 +149,10 @@ function guideHtml(G, lang, rel) {
   const rich = (text) => parseRich(pick(text, li)).map((p) => {
     if (p.s != null) return esc(p.s);
     if (p.b != null) return `<strong>${esc(p.b)}</strong>`;
-    if (p.ref === "item") return `<b class="gitem">${esc(pick(ITEM_NAMES[p.id] || ["?"], li))}</b>`;
+    if (p.ref === "item") {
+      const it = ITEM_NAMES[p.id];
+      return it ? `<span class="gitem">${icon(it.ic, 22)}<b>${esc(pick(it.n, li))}</b></span>` : `<b class="gitem">?</b>`;
+    }
     const r = ref(p.ref, p.id);
     return r ? `<a href="${esc(r.rel)}">${esc(r.name)}</a>` : "?";
   }).join("");

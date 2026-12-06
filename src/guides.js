@@ -5,34 +5,156 @@
 //   {wing:121-200}  asa (tipo-id do 1º item do visual, como em routes.js)
 //   {mob:5404}      monstro (id do grupo em monsters.json)
 //   {map:131}       mapa
-//   {item:148-6}    item sem página no site (materiais, pesca): nome de ITEM_NAMES abaixo
+//   {item:148-6}    item sem página no site (materiais, pesca, offhands): nome oficial e ícone de ITEM_NAMES
 //   **texto**       destaque
 // Blocos de uma seção: { p }, { list: [...] }, { steps: [...] }, { note }, { wings: [ids] },
 // { table: { head: [...], rows: [[...]] } } (célula = texto [pt, es, en], número ou marca), { spots: [...] }
 // (posição no minimapa: mapa e coordenadas X/Z do jogo).
+import { ITEMS, OFFHANDS } from "./guides/data.js";
 
-// Nomes dos itens do cliente de 01/12/2026 (DBItemText_BRZ / SPN / USA) que não têm página no site
-export const ITEM_NAMES = {
-  "148-1": ["Estrela de Natal", "Estrella de Navidad", "Christmas Star"],
-  "148-2": ["Quadrado Caótico de Natal", "Cuadro Caótico de Navidad", "Christmas Chaotic Square"],
-  "148-3": ["Estilhaço de Geada", "Esquirla de Escarcha", "Frost Shard"],
-  "148-4": ["Migalha de Gengibre", "Miga de Jengibre", "Gingerbread Crumb"],
-  "148-5": ["Presente Roubado", "Regalo Robado", "Stolen Gift"],
-  "148-6": ["Alma do Krampus", "Alma de Krampus", "Soul of Krampus"],
-  "148-7": ["Garra do Krampus", "Garra de Krampus", "Krampus Claw"],
-  "148-8": ["Pena do Krampus", "Pluma de Krampus", "Krampus Feather"],
-  "148-9": ["Selo do Krampus", "Sello de Krampus", "Krampus Seal"],
-  "149-1": ["Vara de pesca", "Caña de pescar", "Fishing Rod"],
-  "149-2": ["Isca", "Cebo", "Bait"],
-  "149-3": ["Piaba nadadeira-de-prata", "Alevín aleta de plata", "Silverfin Minnow"],
-  "149-4": ["Carpa dourada de Teos", "Carpa dorada de Teos", "Golden Carp of Teos"],
-  "149-5": ["Pargo-brasa", "Pargo de brasa", "Ember Snapper"],
-  "149-6": ["Truta nadadeira-gelada", "Trucha aleta helada", "Frostfin Trout"],
-  "149-7": ["Perca-do-junco", "Perca de juncal", "Reed Perch"],
-  "149-8": ["Robalo-do-crepúsculo", "Lubina del ocaso", "Twilight Bass"],
+// Itens sem página no site: {n: [pt, es, en], ic?: [atlas, célula]}, gerados do cliente (guides/data.js)
+export const ITEM_NAMES = ITEMS;
+
+// ── guia de offhands: as tabelas saem de OFFHANDS (atributos do DBItemData) ──
+const LOC = ["pt-BR", "es", "en"];
+const STAT_LABEL = {
+  def: ["Defesa", "Defensa", "Defense"], mdef: ["Resistência", "Resistencia", "Resistance"], hp: ["HP", "HP", "HP"],
+  rec: ["REC", "REC", "REC"], str: ["FOR", "STR", "STR"], dex: ["DES", "DEX", "DEX"],
+  int: ["INT", "INT", "INT"], wis: ["SAB", "WIS", "WIS"], luc: ["SOR", "LUC", "LUC"],
 };
+const statText = (st) => [0, 1, 2].map((li) => Object.entries(st).map(([k, v]) => {
+  const n = v.toLocaleString(LOC[li]);
+  return k === "def" || k === "mdef" ? `${STAT_LABEL[k][li]} ${n}` : `${STAT_LABEL[k][li]} +${n}`;
+}).join(" · "));
+const CLASSES_OF = {
+  medallion: ["Lutador, Guerreiro, Defensor e Guardião", "Luchador, Guerrero, Defensor y Guardián", "Fighter, Warrior, Defender and Guardian"],
+  quiver: ["Arqueiro e Caçador", "Arquero y Cazador", "Archer and Hunter"],
+  stone: ["Ranger e Assassino", "Ranger y Asesino", "Ranger and Assassin"],
+  orb: ["Mago e Pagão", "Mago y Pagano", "Mage and Pagan"],
+  relic: ["Clérigo e Oráculo", "Cura y Oráculo", "Priest and Oracle"],
+};
+CLASSES_OF.shield = CLASSES_OF.medallion;
+const KIND = {
+  medallion: ["Medalhão", "Medallón", "Medallion"], shield: ["Escudo", "Escudo", "Shield"], quiver: ["Aljava", "Carcaj", "Quiver"],
+  stone: ["Pedra espiritual", "Piedra espiritual", "Spirit stone"], orb: ["Orbe", "Orbe", "Orb"], relic: ["Relíquia", "Reliquia", "Relic"],
+};
+const KIT = { medallion: "79-167", shield: "79-168", quiver: "79-169", stone: "79-170", orb: "79-171", relic: "79-172" };
+const GROUP_H = {
+  medallion: ["Medalhões", "Medallones", "Medallions"], shield: ["Escudos novos", "Escudos nuevos", "New shields"],
+  quiver: ["Aljavas", "Carcajes", "Quivers"], stone: ["Pedras espirituais", "Piedras espirituales", "Spirit stones"],
+  orb: ["Orbes", "Orbes", "Orbs"], relic: ["Relíquias", "Reliquias", "Relics"],
+};
+const offhandSection = (g) => ({
+  id: g,
+  h: GROUP_H[g],
+  body: [
+    { p: [
+      `Para ${CLASSES_OF[g][0]}. O kit de criação é o {item:${KIT[g]}}.`,
+      `Para ${CLASSES_OF[g][1]}. El kit de creación es el {item:${KIT[g]}}.`,
+      `For ${CLASSES_OF[g][2]}. Crafting kit: {item:${KIT[g]}}.`,
+    ] },
+    { table: {
+      head: [["Nível", "Nivel", "Level"], ["Offhand", "Offhand", "Offhand"], ["Atributos", "Atributos", "Stats"], ["Lapis", "Lapis", "Lapis"]],
+      rows: OFFHANDS[g].map((r) => [r.lv, `{item:${r.id}}`, statText(r.st), r.lapis]),
+    } },
+  ],
+});
 
 export const GUIDES = [
+  {
+    id: "offhands",
+    date: "2026-12-06",
+    slug: { pt: "offhands", es: "offhands", en: "offhands" },
+    title: ["Offhands de todas as classes", "Offhands de todas las clases", "Offhands for every class"],
+    desc: [
+      "Guia de offhands em Shaiya: qual é o de cada classe, os kits de criação, os 7 materiais e de onde vêm, e os atributos dos 60 offhands e 12 escudos novos.",
+      "Guía de offhands en Shaiya: cuál es el de cada clase, los kits de creación, los 7 materiales y de dónde salen, y los atributos de los 60 offhands y 12 escudos nuevos.",
+      "Shaiya offhand guide: which one fits each class, the crafting kits, the 7 materials and where they come from, and the stats of all 60 offhands and 12 new shields.",
+    ],
+    intro: [
+      "Cada classe tem um item de mão secundária, o offhand: medalhão ou escudo para Lutadores, Guerreiros, Defensores e Guardiões, aljava para Arqueiros e Caçadores, pedra espiritual para Rangers e Assassinos, orbe para Magos e Pagãos e relíquia para Clérigos e Oráculos. Todos são criados com um kit (um Quadrado Caótico) e com sete materiais. Este guia junta o que o cliente do jogo traz sobre eles.",
+      "Cada clase tiene un objeto de mano secundaria, el offhand: medallón o escudo para Luchadores, Guerreros, Defensores y Guardianes, carcaj para Arqueros y Cazadores, piedra espiritual para Rangers y Asesinos, orbe para Magos y Paganos y reliquia para Curas y Oráculos. Todos se crean con un kit (un Cuadro Caótico) y siete materiales. Esta guía reúne lo que trae el cliente del juego sobre ellos.",
+      "Every class has an off-hand item: a medallion or shield for Fighters, Warriors, Defenders and Guardians, a quiver for Archers and Hunters, a spirit stone for Rangers and Assassins, an orb for Mages and Pagans and a relic for Priests and Oracles. All of them are crafted with a kit (a Chaotic Square) and seven materials. This guide gathers what the game client contains about them.",
+    ],
+    sections: [
+      {
+        id: "classes",
+        h: ["O offhand de cada classe", "El offhand de cada clase", "Each class's offhand"],
+        body: [
+          { table: {
+            head: [["Classes", "Clases", "Classes"], ["Offhand", "Offhand", "Offhand"], ["Kit de criação", "Kit de creación", "Crafting kit"]],
+            rows: ["medallion", "shield", "quiver", "stone", "orb", "relic"].map((g) => [CLASSES_OF[g], KIND[g], `{item:${KIT[g]}}`]),
+          } },
+          { note: [
+            "Na tabela de itens do jogo, cada kit vale 10.000 de ouro. Cada offhand vem em quatro faixas de nível (15, 30, 60 e 80) e em três versões por faixa.",
+            "En la tabla de objetos del juego, cada kit vale 10.000 de oro. Cada offhand viene en cuatro rangos de nivel (15, 30, 60 y 80) y en tres versiones por rango.",
+            "In the game's item table, each kit is worth 10,000 gold. Every offhand comes in four level tiers (15, 30, 60 and 80), with three versions per tier.",
+          ] },
+        ],
+      },
+      {
+        id: "materiais",
+        h: ["Os 7 materiais", "Los 7 materiales", "The 7 materials"],
+        body: [
+          { list: ["79-160", "79-161", "79-162", "79-163", "79-164", "79-165", "79-166"].map((id) => [`{item:${id}}`, `{item:${id}}`, `{item:${id}}`]) },
+          { p: [
+            "Os sete são negociáveis. De onde eles vêm, segundo as descrições dos itens:",
+            "Los siete son comerciables. De dónde salen, según las descripciones de los objetos:",
+            "All seven are tradeable. Where they come from, according to the item descriptions:",
+          ] },
+          { list: [
+            [
+              "{item:79-173}: um material aleatório. Não é negociável.",
+              "{item:79-173}: un material aleatorio. No es comerciable.",
+              "{item:79-173}: one random material. Not tradeable.",
+            ],
+            [
+              "Pacotes com 100 unidades de cada material, como {item:79-177}: vinculados à conta.",
+              "Paquetes con 100 unidades de cada material, como {item:79-177}: vinculados a la cuenta.",
+              "Packs of 100 of each material, such as the {item:79-177}: account-bound.",
+            ],
+            [
+              "{item:79-184}: Quadrado Caótico que empacota os materiais (1.000 de ouro na tabela do jogo).",
+              "{item:79-184}: Cuadro Caótico que empaqueta los materiales (1.000 de oro en la tabla del juego).",
+              "{item:79-184}: a Chaotic Square that packs the materials (1,000 gold in the game's table).",
+            ],
+            [
+              "{item:126-133}: uma seleção de materiais de offhand.",
+              "{item:126-133}: una selección de materiales de offhand.",
+              "{item:126-133}: a selection of offhand materials.",
+            ],
+            [
+              "{item:127-72}: chance de vir um dos itens finais de qualquer offhand ou escudo novo.",
+              "{item:127-72}: probabilidad de obtener uno de los objetos finales de cualquier offhand o escudo nuevo.",
+              "{item:127-72}: a chance at one of the final items for any of the new offhands or shields.",
+            ],
+          ] },
+          { note: [
+            "O cliente não diz onde esses pacotes e caixas são vendidos ou de onde caem.",
+            "El cliente no dice dónde se venden estos paquetes y cajas ni de dónde salen.",
+            "The client doesn't say where these packs and crates are sold or dropped.",
+          ] },
+        ],
+      },
+      {
+        id: "receitas",
+        h: ["Receitas", "Recetas", "Recipes"],
+        body: [
+          { p: [
+            "Para ver a receita de um offhand, abra o kit dele no jogo (clique com o botão direito). A lista de materiais e quantidades vem do servidor quando a janela abre: ela não está nos arquivos do cliente.",
+            "Para ver la receta de un offhand, abre su kit en el juego (clic derecho). La lista de materiales y cantidades la envía el servidor al abrir la ventana: no está en los archivos del cliente.",
+            "To see an offhand's recipe, open its kit in the game (right-click). The list of materials and amounts is sent by the server when the window opens: it isn't in the client files.",
+          ] },
+        ],
+      },
+      ...["medallion", "shield", "quiver", "stone", "orb", "relic"].map(offhandSection),
+    ],
+    source: [
+      "Fontes: tabelas e textos do cliente de 01/12/2026 (itens, Quadrados Caóticos e ícones). O servidor pode mudar receitas, preços e atributos.",
+      "Fuentes: tablas y textos del cliente del 01/12/2026 (objetos, Cuadros Caóticos e iconos). El servidor puede cambiar recetas, precios y atributos.",
+      "Sources: client tables and texts from December 1, 2026 (items, Chaotic Squares and icons). The server may change recipes, prices and stats.",
+    ],
+  },
   {
     id: "natal-2026",
     date: "2026-12-01",

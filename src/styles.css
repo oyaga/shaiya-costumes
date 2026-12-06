@@ -193,6 +193,8 @@ select { font: inherit; color: var(--fg); background: var(--surface); border: 1p
 .gsec a:not(.chip):not(.gpic):not(.gname) { color: var(--accent); text-decoration-color: rgba(224, 168, 95, 0.4); text-underline-offset: 2px; }
 .gsec a:not(.chip):not(.gpic):not(.gname):hover { text-decoration-color: currentColor; }
 .gitem { font-weight: 600; }
+.gitem b { font-weight: 600; }
+.gitem .ico { display: inline-block; vertical-align: middle; margin: -3px 6px 0 0; border-radius: 6px; }
 .gnote { color: var(--muted); font-size: var(--s--1); padding: 10px 14px; border-left: 2px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
 .glist, .gsteps { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; max-width: 70ch; }
 .gsteps li::marker { color: var(--accent); font-family: var(--mono); font-weight: 500; }
