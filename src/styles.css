@@ -170,6 +170,19 @@ select { font: inherit; color: var(--fg); background: var(--surface); border: 1p
 .mini { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 40px; display: grid; place-items: center; color: var(--muted); border-left: 1px solid var(--line); }
 .mini:hover { color: var(--accent); background: var(--accent-soft); }
 
+/* drop list: faixa da chance (t5 sempre … t1 muito raro) e os itens de cada espaço */
+.tier { white-space: nowrap; }
+.tier.t5 { border-color: #78e696; color: #78e696; }
+.tier.t4 { border-color: var(--accent); color: var(--accent); }
+.tier.t3 { color: var(--fg); }
+.tier.t2, .tier.t1 { color: var(--muted); }
+.tier.t1 { border-style: dashed; }
+.droplist .ithead { align-items: center; }
+.dropitems { display: flex; flex-wrap: wrap; gap: 4px; }
+.dropitems .chip { font-size: 0.75rem; }
+.dropset { display: grid; gap: 6px; }
+.dropset > .sub { font-size: var(--s--1); color: var(--muted); }
+
 /* aviso do guia em destaque, logo abaixo do topo */
 .promo { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--fg); text-decoration: none; }
 .promo:hover { background: rgba(224, 168, 95, 0.22); }

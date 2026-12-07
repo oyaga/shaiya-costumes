@@ -107,6 +107,11 @@ export function mobVariant(v, t, lang) {
   return [t("mob.lv", { v: v[1] }), t("mob.hp", { v: n(v[2]) }), v[3] ? t("mob.exp", { v: n(v[3]) }) : null].filter(Boolean).join(" · ");
 }
 
+// Drop (public/data/drops.json): faixa da chance do cliente (itemdroprate do DBMonsterData). O cliente não diz a escala
+// (base 10.000 ou 100.000), então o site mostra faixas que valem nas duas: 5 sempre (≥100.000), 4 comum, 3 incomum,
+// 2 raro, 1 muito raro — e o valor do cliente ao lado.
+export const dropTier = (r) => (r >= 100000 ? 5 : r >= 5000 ? 4 : r >= 500 ? 3 : r >= 50 ? 2 : 1);
+
 // Mapa (public/data/maps.json): t = "f" (mapa aberto, com terreno) ou "d" (masmorra/instância); lv = faixa de nível dos
 // monstros que nascem nele; m = [[id do monstro, quantidade no mapa, áreas]]. Sem nome no cliente: "Mapa N".
 export const mapName = (m, t, li) => (m.name ? m.name[li] || m.name[0] : t("map.n", { id: m.id }));

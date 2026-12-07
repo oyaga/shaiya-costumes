@@ -42,6 +42,8 @@ export default function App() {
   const [gear, setGear] = useState(null);       // gear.json: sets e armas (null = carregando, false = falhou)
   const [mobs, setMobs] = useState(null);       // monsters.json: monstros (null = carregando, false = falhou)
   const [maps, setMaps] = useState(null);       // maps.json: mapas (null = carregando, false = falhou)
+  const [drops, setDrops] = useState(null);     // drops.json: drop list (pedido só ao abrir monstros, armas ou sets)
+  const dropsAsked = useRef(false);
   const [hl, setHl] = useState(null);           // monstro (id do grupo) destacado no mapa
   const [error, setError] = useState(null);
   const [tab, setTab] = useState("dress");
@@ -201,6 +203,48 @@ export default function App() {
     };
   }, [loc, gearL, mobL, mapL, lang, li]);
 
+  // drop list (drops.json, ~600 KB): só quando alguém abre monstros, armas ou sets
+  useEffect(() => {
+    if (dropsAsked.current || !["monster", "weapon", "set"].includes(tab)) return;
+    dropsAsked.current = true;
+    getJSON("drops.json").then(setDrops).catch(() => setDrops(false));
+  }, [tab]);
+  // índices da drop list: versão do monstro → grupo da lista, item → página do site, item → monstros que soltam
+  const dropApi = useMemo(() => {
+    if (drops === false) return false;
+    if (!drops || !lists) return null;
+    const mobOf = {};
+    for (const g of lists.monster) for (const v of g.v) mobOf[v[0]] = g;
+    const page = {};
+    const add = (cat, rows) => { for (const g of rows) for (const x of g.items || []) page[`${x[0]}-${x[1]}`] ||= { cat, k: g.k }; };
+    for (const c of ["weapon", "set", "costume", "wing", "mount", "pet"]) add(c, lists[c]);
+    const rev = {};
+    for (const [mid, slots] of Object.entries(drops.m)) for (const [grp, rate] of slots) for (const key of drops.g[grp] || []) (rev[key] ||= []).push([+mid, rate]);
+    const hay = Object.entries(drops.n).map(([k, n]) => [k, norm(n.join(" "))]);
+    const minLv = (g) => Math.min(...g.v.map((v) => v[1]));
+    return {
+      data: drops, page, mobOf,
+      name: (key) => { const n = drops.n[key]; return n ? n[li] || n[0] : key; },
+      // monstros que soltam algum destes itens: melhor chance e quantos dos itens cada um solta
+      where: (keys) => {
+        const by = new Map();
+        for (const key of new Set(keys)) for (const [mid, rate] of rev[key] || []) {
+          const g = mobOf[mid];
+          if (!g) continue;
+          const e = by.get(g.k) || { g, rate: 0, keys: new Set() };
+          e.rate = Math.max(e.rate, rate); e.keys.add(key); by.set(g.k, e);
+        }
+        return [...by.values()].sort((a, b) => b.rate - a.rate || minLv(a.g) - minLv(b.g));
+      },
+      // busca da aba Monstros: grupos de monstro que soltam um item com este nome (em qualquer idioma)
+      mobsDropping: (nq) => {
+        const out = new Set();
+        for (const [k, h] of hay) if (h.includes(nq)) for (const [mid] of rev[k] || []) { const g = mobOf[mid]; if (g) out.add(g.k); }
+        return out;
+      },
+    };
+  }, [drops, lists, li]);
+
   // set/arma/monstro do endereço: abre quando o gear.json / monsters.json chega (null = carregando, false = falhou)
   useEffect(() => {
     const r = routeRef.current;
@@ -248,8 +292,9 @@ export default function App() {
     if (!lists || tab === "dress") return [];
     const nq = norm(q.trim());
     const byCls = clsObj && GEAR_TABS.includes(tab);
-    return lists[tab].filter((g) => (!nq || g.hay.includes(nq)) && (!byCls || gearFits(g, clsObj)));
-  }, [lists, tab, q, clsObj]);
+    const dropHits = tab === "monster" && dropApi && nq.length >= 3 ? dropApi.mobsDropping(nq) : null;   // "lapis" acha quem solta lapis
+    return lists[tab].filter((g) => (!nq || g.hay.includes(nq) || (dropHits && dropHits.has(g.k))) && (!byCls || gearFits(g, clsObj)));
+  }, [lists, tab, q, clsObj, dropApi]);
 
   // o que a vitrine mostra (A ou B — a fórmula é a mesma, muda a seleção/provador do lado)
   const buildSpec = useCallback((selX, dressX) => {
@@ -468,7 +513,7 @@ export default function App() {
             </div>
             <aside className="sidecol">
               {dyeTargets.length > 0 && <DyePanel t={t} targets={dyeTargets} target={target} onTarget={setDyeTarget} dye={curDye} onChange={onDye} hasMask={hasMask} />}
-              {!lazyWait && <Details t={t} lang={lang} tab={tab} catalog={loc.catalog} lists={lists} gear={gearL} sel={curSel} dress={curDress} onTry={onTry} maps={mapsApi} />}
+              {!lazyWait && <Details t={t} lang={lang} tab={tab} catalog={loc.catalog} lists={lists} gear={gearL} sel={curSel} dress={curDress} onTry={onTry} maps={mapsApi} drops={dropApi} onOpen={onOpen} />}
             </aside>
             </>)}
           </div>

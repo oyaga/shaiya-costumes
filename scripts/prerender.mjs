@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeT, HTML_LANG } from "../src/i18n.js";
-import { statChips, mobSummary, mobVariant, visualName, LANG_IX, mapName, mapSummary, lvText } from "../src/catalog.js";
+import { statChips, mobSummary, mobVariant, visualName, LANG_IX, mapName, mapSummary, lvText, dropTier } from "../src/catalog.js";
 import { MAIN_SITE, ROUTE_LANGS, ROUTE_CATS, itemId, itemPath, catPath, homePath } from "../src/routes.js";
 import { GUIDES, ITEM_NAMES, parseRich, pick, guideDate } from "../src/guides.js";
 
@@ -85,6 +85,37 @@ function buildLists(lang) {
 const LISTS = Object.fromEntries(ROUTE_LANGS.map((l) => [l, buildLists(l)]));
 const MOBBY = Object.fromEntries(ROUTE_LANGS.map((l) => [l, Object.fromEntries(LISTS[l].monster.map((g) => [g.raw.id, g]))]));
 const MAPBY = Object.fromEntries(ROUTE_LANGS.map((l) => [l, Object.fromEntries(LISTS[l].map.map((g) => [g.raw.id, g]))]));
+// drop list (drops.json): versão do monstro → grupo da lista; item → [id do monstro, chance]
+const DROPS = fs.existsSync(path.join(dist, "data", "drops.json")) ? readJSON("drops.json") : null;
+const DROP_REV = {};
+if (DROPS) for (const [mid, slots] of Object.entries(DROPS.m)) for (const [grp, rate] of slots) for (const key of DROPS.g[grp] || []) (DROP_REV[key] ||= []).push([+mid, rate]);
+const MOB_OF = Object.fromEntries(ROUTE_LANGS.map((l) => [l, Object.fromEntries(LISTS[l].monster.flatMap((g) => g.raw.v.map((v) => [v[0], g])))]));
+const dropName = (key, li) => { const n = DROPS.n[key]; return n ? n[li] || n[0] : key; };
+function dropsHtml(g, lang, t) {          // página do monstro: o que ele solta (todas as versões juntas, maior chance de cada grupo)
+  if (!DROPS) return "";
+  const li = LANG_IX[lang], best = new Map();
+  for (const v of g.raw.v) for (const [grp, rate] of DROPS.m[v[0]] || []) best.set(grp, Math.max(best.get(grp) || 0, rate));
+  if (!best.size) return "";
+  const rows = [...best].sort((a, b) => b[1] - a[1]).map(([grp, rate]) => {
+    const keys = DROPS.g[grp] || [];
+    const names = keys.slice(0, 30).map((k) => esc(dropName(k, li))).join(", ") + (keys.length > 30 ? ` ${esc(t("drop.more", { n: keys.length - 30 }))}` : "");
+    return `<li><b>${esc(t("drop.t" + dropTier(rate)))}</b>: ${names}</li>`;
+  });
+  return `<section><h2>${esc(t("drop.title"))}</h2><p>${esc(t("drop.note"))}</p><ul>${rows.join("")}</ul></section>`;
+}
+function whereHtml(items, lang, t) {      // páginas de arma e set: monstros que soltam (até 20)
+  if (!DROPS) return "";
+  const by = new Map();
+  for (const x of items) for (const [mid, rate] of DROP_REV[`${x[0]}-${x[1]}`] || []) {
+    const g = MOB_OF[lang][mid];
+    if (g) by.set(g, Math.max(by.get(g) || 0, rate));
+  }
+  if (!by.size) return "";
+  const rows = [...by].sort((a, b) => b[1] - a[1]).slice(0, 20)
+    .map(([g, rate]) => `<li><a href="${esc(g.rel)}">${esc(g.name)}</a> — ${esc(t("drop.t" + dropTier(rate)))}</li>`);
+  return `<section><h2>${esc(t("drop.where"))}</h2><ul>${rows.join("")}</ul></section>`;
+}
+
 // id → endereço em cada idioma (links alternativos)
 const ALT = Object.fromEntries(ROUTE_CATS.map((c) => [c, {}]));
 for (const l of ROUTE_LANGS) for (const c of ROUTE_CATS) for (const g of LISTS[l][c]) (ALT[c][g.id] ||= {})[l] = g.rel;
@@ -273,6 +304,7 @@ for (const lang of ROUTE_LANGS) {
           + `<p class="lede">${esc(intro)}</p></header>`
           + (gdesc ? `<p class="desc">${esc(gdesc)}</p>` : "")
           + `<section><h2>${esc(t(isMap ? "map.monsters" : isMob ? "mob.variants" : "seo.versions"))}</h2>${isMob ? `<p>${esc(t("mob.note"))}</p>` : isMap ? `<p>${esc(t("map.note"))}</p>` : ""}<ul>${versions}</ul></section>`
+          + (isMob ? dropsHtml(g, lang, t) : gearCat ? whereHtml(g.items, lang, t) : "")
           + `<section><h2>${esc(t("seo.more", { tab: t("tab." + c) }))}</h2><ul class="cols">`
           + near.map((n) => `<li><a href="${esc(n.rel)}">${esc(n.name)}</a></li>`).join("")
           + `</ul><p><a href="${esc(catCrumb.rel)}">${esc(t("seo.all"))}</a></p></section>`

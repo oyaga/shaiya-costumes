@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { statChips, synText, charCode, CLASSES, itemFits, mobVariant, isTransform, mapSummary, lvText, norm } from "../catalog.js";
+import { statChips, synText, charCode, CLASSES, itemFits, mobVariant, isTransform, mapSummary, lvText, norm, dropTier } from "../catalog.js";
 import Icon from "./Icon.jsx";
 
 // Título do visual; com o ícone oficial do cliente ao lado, quando há
@@ -41,6 +41,98 @@ function Synergy({ syn, t }) {
         <li key={n}><b>{t("syn.n", { n })}</b><span>{synText(b, t).join(" · ")}</span></li>
       ))}
     </ul>
+  );
+}
+
+// ── drop list (drops = índices montados no App a partir de drops.json; null = carregando, false = falhou) ──
+const Tier = ({ rate, t }) => {
+  const k = dropTier(rate);
+  return <span className={`stat tier t${k}`} title={t("drop.value", { v: rate.toLocaleString() })}>{t("drop.t" + k)}</span>;
+};
+
+// Um espaço de drop: faixa da chance + itens do grupo (os que têm página no site viram link); grupo grande recolhe
+function DropSlot({ grp, rate, drops, t, onOpen }) {
+  const [open, setOpen] = useState(false);
+  const keys = drops.data.g[grp] || [];
+  const shown = open ? keys : keys.slice(0, 10);
+  return (
+    <li>
+      <div className="ithead"><Tier rate={rate} t={t} /><code>{rate.toLocaleString()}</code></div>
+      <div className="dropitems">
+        {shown.map((key) => {
+          const p = drops.page[key];
+          return p
+            ? <button key={key} type="button" className="chip link" onClick={() => onOpen(p.cat, p.k)}>{drops.name(key)}</button>
+            : <span key={key} className="chip">{drops.name(key)}</span>;
+        })}
+        {keys.length > 10 && <button type="button" className="chip link" onClick={() => setOpen(!open)}>{open ? t("drop.less") : t("drop.more", { n: keys.length - 10 })}</button>}
+      </div>
+    </li>
+  );
+}
+
+// O que o monstro solta. Versões (níveis) com drops iguais aparecem juntas; as diferentes, cada uma com seu nível.
+function DropList({ g, drops, t, lang, onOpen }) {
+  if (drops === false) return null;
+  if (!drops) return <p className="desc note">{t("drop.loading")}</p>;
+  const sets = [];
+  for (const v of g.v) {
+    const slots = drops.data.m[v[0]] || [];
+    const key = JSON.stringify(slots);
+    let s = sets.find((x) => x.key === key);
+    if (!s) sets.push(s = { key, slots, lv: [], ids: [] });
+    s.lv.push(v[1]); s.ids.push(v[0]);
+  }
+  const gold = drops.data.$[g.v[0][0]];
+  const miss = drops.data.x[g.v[0][0]];
+  const n = (x) => x.toLocaleString(lang);
+  return (
+    <>
+      <div className="label">{t("drop.title")}</div>
+      {gold && gold[1] > 1 && <div className="chips"><span className="stat">{t("drop.gold", { a: n(gold[0]), b: n(gold[1]) })}</span></div>}
+      {sets.map((s) => (
+        <div key={s.key} className="dropset">
+          {sets.length > 1 && <div className="sub">{lvText(Math.min(...s.lv), Math.max(...s.lv), t)}</div>}
+          {s.slots.length
+            ? <ul className="itemlist droplist">{[...s.slots].sort((a, b) => b[1] - a[1]).map(([grp, rate], i) => <DropSlot key={i} grp={grp} rate={rate} drops={drops} t={t} onOpen={onOpen} />)}</ul>
+            : <p className="desc note">{t("drop.none")}</p>}
+        </div>
+      ))}
+      {miss > 0 && <p className="desc note">{t("drop.missing", { n: miss })}</p>}
+      <p className="desc note">{t("drop.note")}</p>
+    </>
+  );
+}
+
+// Onde cai: monstros que soltam o item (ou alguma peça do set), da maior chance para a menor
+function WhereDrops({ items, drops, t, maps, pieces }) {
+  const [all, setAll] = useState(false);
+  if (drops === false) return null;
+  if (!drops) return <p className="desc note">{t("drop.loading")}</p>;
+  const rows = drops.where(items.map((x) => `${x[0]}-${x[1]}`));
+  const shown = all ? rows : rows.slice(0, 12);
+  return (
+    <>
+      <div className="label">{t("drop.where")}{rows.length ? ` · ${rows.length}` : ""}</div>
+      {!rows.length && <p className="desc note">{t("drop.where_none")}</p>}
+      {rows.length > 0 && (
+        <ul className="itemlist maplist">
+          {shown.map(({ g, rate, keys }) => {
+            const lv = g.v.map((v) => v[1]);
+            return (
+              <li key={g.k}>
+                <button type="button" className="rowbtn" onClick={() => maps.onGoMob(g.k)}>
+                  <span className="nm">{g.name}</span>
+                  <span className="sub"><Tier rate={rate} t={t} /> {lvText(Math.min(...lv), Math.max(...lv), t)}{pieces ? ` · ${t("drop.pieces", { n: keys.size })}` : ""}</span>
+                </button>
+                <button type="button" className="mini" onClick={() => maps.onGoMob(g.k)} title={t("map.seemob")}>↗</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {rows.length > 12 && <div className="btnrow"><button type="button" className="btn" onClick={() => setAll(!all)}>{all ? t("drop.less") : t("drop.more_mobs", { n: rows.length - 12 })}</button></div>}
+    </>
   );
 }
 
@@ -93,7 +185,7 @@ function MapDetails({ g, maps, t, lang }) {
 }
 
 // catalog = lista localizada (mesmos índices k do catálogo bruto); gear = sets/armas localizados; lang = números
-export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, lang, t, maps }) {
+export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, lang, t, maps, drops, onOpen }) {
   if (tab === "map") {
     const g = lists.map.find((x) => x.k === sel.map);
     return g && maps ? <MapDetails key={g.id} g={g} maps={maps} t={t} lang={lang} /> : null;
@@ -113,6 +205,7 @@ export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, 
             <li key={v[0]}><div className="ithead"><code>{v[0]}</code><span>{mobVariant(v, t, lang)}</span></div></li>
           ))}
         </ul>
+        <DropList key={g.k} g={g} drops={drops} t={t} lang={lang} onOpen={onOpen} />
         {maps && maps.appears[g.id] && (
           <>
             <div className="label">{t("map.appears")}</div>
@@ -181,6 +274,7 @@ export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, 
         <div className="label">{t("det.pieces")}</div>
         <Items items={g.items} t={t} gear />
         {g.f && <div className="btnrow"><button type="button" className="btn primary" onClick={() => onTry("set", g.k)}>{t("btn.try")}</button></div>}
+        <WhereDrops key={g.k} items={g.items} drops={drops} t={t} maps={maps} pieces />
       </section>
     );
   }
@@ -200,6 +294,7 @@ export default function Details({ tab, catalog, lists, gear, sel, dress, onTry, 
         {g.nd && <p className="desc note">{t("det.nodrop")}</p>}
         <div className="model">{t("det.model", { m: g.entry, a: t("kind." + g.kind) })}</div>
         <div className="btnrow"><button type="button" className="btn primary" onClick={() => onTry(cat, g.k)}>{t("btn.try")}</button></div>
+        {!g.skin && <WhereDrops key={g.k} items={g.items} drops={drops} t={t} maps={maps} />}
       </section>
     );
   }
