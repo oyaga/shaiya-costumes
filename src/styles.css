@@ -226,6 +226,38 @@ select { font: inherit; color: var(--fg); background: var(--surface); border: 1p
 .gsec .gname { color: var(--fg); font-weight: 600; line-height: 1.25; text-decoration: none; }
 .gsec .gname:hover { color: var(--accent); }
 .gcard .btnrow { padding-inline: 4px; }
+/* guia elemental (components/Elements.jsx): cor por elemento e selo do tipo de dano */
+.el { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; vertical-align: bottom; }
+.el svg { width: 1.2em; height: 1.2em; flex: none; }
+.el1 { color: #ff8f66; } .el2 { color: #74b8ff; } .el3 { color: #dcae72; } .el4 { color: #7fe0b4; }
+.dmg { display: inline-block; font-size: var(--s--1); font-weight: 600; padding: 1px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.dmg.max { color: #78e696; background: rgba(120, 230, 150, 0.12); } .dmg.mid { color: var(--muted); } .dmg.low { color: #ff8f8f; background: rgba(255, 110, 110, 0.1); }
+.elcycle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--s1); }
+.elcycle .arrow { color: var(--muted); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gtable.elmatrix thead th { text-transform: none; letter-spacing: 0; font-size: var(--s--1); }
+.gtable.elmatrix td { text-align: center; } .gtable.elmatrix thead th:not(:first-child) { text-align: center; }
+.elcalc { display: grid; gap: 16px; max-width: 620px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.elq { display: grid; gap: 8px; }
+.elopts { display: flex; flex-wrap: wrap; gap: 8px; }
+.elbtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.elbtn:hover:not([disabled]) { border-color: var(--muted); }
+.elbtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.elbtn[disabled] { opacity: 0.4; cursor: default; }
+.elbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.elout { min-height: 64px; display: grid; gap: 4px; align-content: center; }
+/* no celular as tabelas dos guias cabem sem rolar: cabeçalho quebra linha, matriz compacta, botões em 2 colunas */
+@media (max-width: 520px) {
+  .gtable thead th { white-space: normal; letter-spacing: 0.04em; }
+  .gtable.elmatrix th, .gtable.elmatrix td { padding: 9px 3px; vertical-align: middle; }
+  .gtable.elmatrix th:first-child { padding-left: 10px; }
+  .gtable.elmatrix thead .el { flex-direction: column; gap: 2px; }
+  .gtable.elmatrix .dmg { font-size: 0.6875rem; padding: 1px 6px; }
+  .elopts { display: grid; grid-template-columns: 1fr 1fr; }
+  .elq + .elq .elopts { grid-template-columns: repeat(3, 1fr); }
+  .elbtn { justify-content: center; padding-inline: 6px; }
+}
+.elnext { font-size: var(--s1); font-weight: 600; } .elfoe { color: var(--muted); }
 .gspots { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: 14px; }
 .gspot { margin: 0; display: grid; gap: 8px; align-content: start; }
 .gspot svg { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); background: var(--stage-bottom); }

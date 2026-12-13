@@ -6,10 +6,11 @@
 //   {mob:5404}      monstro (id do grupo em monsters.json)
 //   {map:131}       mapa
 //   {item:148-6}    item sem página no site (materiais, pesca, offhands): nome oficial e ícone de ITEM_NAMES
+//   {el:2}          elemento (1 Fogo, 2 Água, 3 Terra, 4 Vento) com ícone; {dmg:max|mid|low} selo do tipo de dano
 //   **texto**       destaque
 // Blocos de uma seção: { p }, { list: [...] }, { steps: [...] }, { note }, { wings: [ids] },
 // { table: { head: [...], rows: [[...]] } } (célula = texto [pt, es, en], número ou marca), { spots: [...] }
-// (posição no minimapa: mapa e coordenadas X/Z do jogo).
+// (posição no minimapa: mapa e coordenadas X/Z do jogo), { elements: "cycle" | "matrix" | "calc" } (elements.js).
 import { ITEMS, OFFHANDS } from "./guides/data.js";
 
 // Itens sem página no site: {n: [pt, es, en], ic?: [atlas, célula]}, gerados do cliente (guides/data.js)
@@ -61,6 +62,119 @@ const offhandSection = (g) => ({
 });
 
 export const GUIDES = [
+  {
+    id: "elementos",
+    date: "2026-12-12",
+    slug: { pt: "elementos", es: "elementos", en: "elements" },
+    og: "guides/elementos/og-{lang}.jpg",
+    title: ["Guia elemental: mais dano no PvP", "Guía elemental: más daño en PvP", "Elemental guide: more PvP damage"],
+    desc: [
+      "Guia elemental de Shaiya: qual elemento bate em qual, o que fazer com dano máximo, neutro ou baixo e uma calculadora que diz para qual arma trocar no PvP.",
+      "Guía elemental de Shaiya: qué elemento vence a cuál, qué hacer con daño máximo, neutro o bajo y una calculadora que dice a qué arma cambiar en PvP.",
+      "Shaiya elemental guide: which element beats which, what to do on maximum, neutral or low damage, and a calculator that tells you which weapon to swap to in PvP.",
+    ],
+    intro: [
+      "O dano que sai na tela mostra se a sua arma está no elemento certo. Com duas regras simples, você acha o elemento que dá dano máximo em **no máximo duas trocas de arma**, seja qual for a arma com que começou.",
+      "El daño que sale en pantalla muestra si tu arma tiene el elemento correcto. Con dos reglas simples encuentras el elemento que hace daño máximo en **dos cambios de arma como mucho**, sin importar con cuál empezaste.",
+      "The damage on your screen tells you whether your weapon has the right element. With two simple rules you reach the element that deals maximum damage in **two weapon swaps at most**, whatever you started with.",
+    ],
+    sections: [
+      {
+        id: "dano",
+        h: ["O que o dano está dizendo", "Lo que dice el daño", "What the damage is telling you"],
+        body: [
+          { table: {
+            head: [["Dano", "Daño", "Damage"], ["O que significa", "Qué significa", "What it means"], ["O que fazer", "Qué hacer", "What to do"]],
+            rows: [
+              ["{dmg:max}", ["Vantagem elemental", "Ventaja elemental", "Elemental advantage"], ["Continue com a mesma arma", "Sigue con la misma arma", "Keep the same weapon"]],
+              ["{dmg:mid}", ["Nem vantagem, nem desvantagem", "Ni ventaja ni desventaja", "No advantage either way"], ["Mude para o outro par", "Cambia al otro par", "Move to the other pair"]],
+              ["{dmg:low}", ["Desvantagem elemental", "Desventaja elemental", "Elemental disadvantage"], ["Troque pelo outro elemento do par", "Cambia al otro elemento del par", "Swap to the other element of the pair"]],
+            ],
+          } },
+          { note: [
+            "Os números mudam com a sua classe e a defesa do adversário. Como referência dos jogadores no PvP: o dano baixo fica entre 1 e 500, e o máximo, entre 3 e 6 mil.",
+            "Los números cambian con tu clase y la defensa del rival. Como referencia de los jugadores en PvP: el daño bajo queda entre 1 y 500, y el máximo, entre 3 y 6 mil.",
+            "The numbers change with your class and your opponent's defense. As a player reference for PvP: low damage is around 1 to 500, and maximum is around 3,000 to 6,000.",
+          ] },
+        ],
+      },
+      {
+        id: "calculadora",
+        h: ["Para qual arma trocar?", "¿A qué arma cambiar?", "Which weapon do I swap to?"],
+        body: [
+          { p: [
+            "Marque o elemento da arma que você usou e o dano que saiu:",
+            "Marca el elemento del arma que usaste y el daño que salió:",
+            "Pick the element of the weapon you used and the damage you got:",
+          ] },
+          { elements: "calc" },
+        ],
+      },
+      {
+        id: "ciclo",
+        h: ["Qual elemento bate em qual", "Qué elemento vence a cuál", "Which element beats which"],
+        body: [
+          { elements: "cycle" },
+          { p: [
+            "Cada elemento vence o seguinte, e o último volta ao começo. Na tabela, a linha é a sua arma, e a coluna é o elemento da defesa do adversário, que normalmente vem do **peitoral** dele:",
+            "Cada elemento vence al siguiente, y el último vuelve al principio. En la tabla, la fila es tu arma y la columna es el elemento de la defensa del rival, que normalmente viene de su **pechera**:",
+            "Each element beats the next one, and the last goes back to the start. In the table, the row is your weapon and the column is your opponent's defense element, which usually comes from their **chest armor**:",
+          ] },
+          { elements: "matrix" },
+        ],
+      },
+      {
+        id: "regras",
+        h: ["As duas regras", "Las dos reglas", "The two rules"],
+        body: [
+          { p: [
+            "Memorize os dois pares: {el:2} com {el:4} e {el:1} com {el:3}.",
+            "Memoriza los dos pares: {el:2} con {el:4} y {el:1} con {el:3}.",
+            "Memorize the two pairs: {el:2} with {el:4}, and {el:1} with {el:3}.",
+          ] },
+          { table: {
+            head: [["Sua arma", "Tu arma", "Your weapon"], ["Dano baixo: troque por", "Daño bajo: cambia a", "Low damage: swap to"], ["Dano neutro: troque por", "Daño neutro: cambia a", "Neutral damage: swap to"]],
+            rows: [["{el:2}", "{el:4}", "{el:3}"], ["{el:4}", "{el:2}", "{el:1}"], ["{el:3}", "{el:1}", "{el:4}"], ["{el:1}", "{el:3}", "{el:2}"]],
+          } },
+          { steps: [
+            ["Ataque com a arma que estiver na mão e olhe o dano.", "Ataca con el arma que tengas en la mano y mira el daño.", "Attack with whatever weapon you're holding and check the damage."],
+            ["Saiu **baixo**? Troque pelo outro elemento do par: o próximo golpe já sai máximo.", "¿Salió **bajo**? Cambia al otro elemento del par: el siguiente golpe ya sale máximo.", "**Low**? Swap to the other element of the pair: your next hit is already maximum."],
+            ["Saiu **neutro**? Vá para o outro par, seguindo a tabela. Se o golpe seguinte sair baixo, aplique a regra do par e pronto.", "¿Salió **neutro**? Ve al otro par, según la tabla. Si el siguiente golpe sale bajo, aplica la regla del par y listo.", "**Neutral**? Move to the other pair, following the table. If the next hit is low, apply the pair rule and you're done."],
+          ] },
+          { p: [
+            "**Exemplo:** você bate de {el:2} e sai neutro. Troca para {el:3} e sai baixo. Troca para {el:1}, o par de Terra, e sai máximo: o adversário estava de {el:4}.",
+            "**Ejemplo:** pegas con {el:2} y sale neutro. Cambias a {el:3} y sale bajo. Cambias a {el:1}, el par de Tierra, y sale máximo: el rival tenía {el:4}.",
+            "**Example:** you hit with {el:2} and it's neutral. You swap to {el:3} and it's low. You swap to {el:1}, Earth's pair, and it's maximum: your opponent had {el:4}.",
+          ] },
+          { note: [
+            "Para seguir as regras até o fim, leve uma arma de cada elemento.",
+            "Para seguir las reglas hasta el final, lleva un arma de cada elemento.",
+            "To follow the rules all the way, carry one weapon of each element.",
+          ] },
+        ],
+      },
+      {
+        id: "monstros",
+        h: ["Contra monstros", "Contra monstruos", "Against monsters"],
+        body: [
+          { p: [
+            "O ciclo é o mesmo, e aqui não precisa adivinhar: a página de cada monstro na aba Monstros mostra o elemento dele.",
+            "El ciclo es el mismo, y aquí no hace falta adivinar: la página de cada monstruo en la pestaña Monstruos muestra su elemento.",
+            "The cycle is the same, and here there's no guessing: each monster's page in the Monsters tab shows its element.",
+          ] },
+          { table: {
+            head: [["Elemento do monstro", "Elemento del monstruo", "Monster's element"], ["Use arma de", "Usa arma de", "Use a weapon of"]],
+            rows: [["{el:1}", "{el:2}"], ["{el:2}", "{el:3}"], ["{el:3}", "{el:4}"], ["{el:4}", "{el:1}"]],
+          } },
+        ],
+      },
+    ],
+    source: [
+      "Fontes: regras e valores de dano de jogadores de PvP; o ciclo dos elementos foi conferido nas quests de treino de magia do próprio jogo.",
+      "Fuentes: reglas y valores de daño de jugadores de PvP; el ciclo de los elementos se comprobó en las misiones de entrenamiento de magia del propio juego.",
+      "Sources: rules and damage values from PvP players; the element cycle was checked against the game's own magic training quests.",
+    ],
+  },
   {
     id: "offhands",
     date: "2026-12-06",
@@ -395,10 +509,10 @@ export const featuredGuide = (now = new Date()) => GUIDES.find((g) => g.until &&
 export const guideDate = (g, lang) => new Date(g.date + "T12:00:00Z").toLocaleDateString(lang === "pt" ? "pt-BR" : lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // Texto com marcas → pedaços: { s } texto, { b } destaque, { ref: "wing"|"mob"|"map"|"item", id }
-const RICH = /(\{(?:wing|mob|map|item):[\d-]+\}|\*\*[^*]+\*\*)/;
+const RICH = /(\{(?:wing|mob|map|item|el|dmg):[\w-]+\}|\*\*[^*]+\*\*)/;
 export function parseRich(text) {
   return String(text).split(RICH).filter(Boolean).map((part) => {
-    const m = part.match(/^\{(wing|mob|map|item):([\d-]+)\}$/);
+    const m = part.match(/^\{(wing|mob|map|item|el|dmg):([\w-]+)\}$/);
     if (m) return { ref: m[1], id: m[2] };
     if (part.startsWith("**") && part.endsWith("**")) return { b: part.slice(2, -2) };
     return { s: part };

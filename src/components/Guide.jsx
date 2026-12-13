@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { DATA_BASE } from "../config.js";
 import { ITEM_NAMES, parseRich, pick, guideDate } from "../guides.js";
 import Icon from "./Icon.jsx";
+import Elements, { El, Dmg } from "./Elements.jsx";
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LOCALE = { pt: "pt-BR", es: "es", en: "en" };
@@ -21,6 +22,8 @@ function Rich({ text, ctx }) {
   return parseRich(pick(text, ctx.li)).map((p, i) => {
     if (p.s != null) return <Fragment key={i}>{p.s}</Fragment>;
     if (p.b != null) return <strong key={i}>{p.b}</strong>;
+    if (p.ref === "el") return <El key={i} id={+p.id} t={ctx.t} />;
+    if (p.ref === "dmg") return <Dmg key={i} r={p.id} t={ctx.t} />;
     if (p.ref === "item") {   // item sem página: ícone oficial (quando há) + nome
       const it = ITEM_NAMES[p.id];
       if (!it) return <b key={i} className="gitem">?</b>;
@@ -90,6 +93,7 @@ function Block({ b, ctx }) {
   if (b.steps) return <ol className="gsteps">{b.steps.map((x, i) => <li key={i}><Rich text={x} ctx={ctx} /></li>)}</ol>;
   if (b.wings) return <Wings ids={b.wings} ctx={ctx} />;
   if (b.spots) return <div className="gspots">{b.spots.map((s, i) => <Spot key={i} s={s} ctx={ctx} />)}</div>;
+  if (b.elements) return <Elements kind={b.elements} t={ctx.t} />;
   if (b.table) {
     return (
       <div className="gtable-wrap">
@@ -117,7 +121,7 @@ export default function Guide({ guide, ctx }) {
       <header className="ghead">
         <div className="label">{ctx.t("cat.guide")} · {ctx.t("guide.updated", { date: guideDate(guide, ctx.lang) })}</div>
         <h2 id="guide-title">{pick(guide.title, ctx.li)}</h2>
-        <p className="glede">{pick(guide.intro, ctx.li)}</p>
+        <p className="glede"><Rich text={guide.intro} ctx={c} /></p>
         <nav className="gtoc" aria-label={ctx.t("guide.toc")}>
           {guide.sections.map((s) => <button key={s.id} type="button" className="chip link" onClick={() => go(s.id)}>{pick(s.h, ctx.li)}</button>)}
         </nav>

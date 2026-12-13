@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { makeT, HTML_LANG } from "../src/i18n.js";
 import { statChips, mobSummary, mobVariant, visualName, LANG_IX, mapName, mapSummary, lvText, dropTier } from "../src/catalog.js";
 import { MAIN_SITE, ROUTE_LANGS, ROUTE_CATS, itemId, itemPath, catPath, homePath } from "../src/routes.js";
+import { EL_ICON, EL_ORDER, hit } from "../src/elements.js";
 import { GUIDES, ITEM_NAMES, parseRich, pick, guideDate } from "../src/guides.js";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -177,9 +178,15 @@ function guideHtml(G, lang, rel) {
     if (kind === "map") { const g = MAPBY[lang][+id]; return g && { name: g.name, rel: g.rel, size: g.raw.size }; }
     return null;
   };
+  // elementos (components/Elements.jsx): a calculadora só existe no app; aqui ficam o ciclo e a tabela
+  const el = (id) => `<span class="el el${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${EL_ICON[id]}</svg>${esc(t("el." + id))}</span>`;
+  const dmg = (r) => `<span class="dmg ${r}">${esc(t("dmg." + r))}</span>`;
+  const sections = G.sections.filter((x) => !x.body.some((b) => b.elements === "calc"));   // a calculadora precisa do app
   const rich = (text) => parseRich(pick(text, li)).map((p) => {
     if (p.s != null) return esc(p.s);
     if (p.b != null) return `<strong>${esc(p.b)}</strong>`;
+    if (p.ref === "el") return el(+p.id);
+    if (p.ref === "dmg") return dmg(p.id);
     if (p.ref === "item") {
       const it = ITEM_NAMES[p.id];
       return it ? `<span class="gitem">${icon(it.ic, 22)}<b>${esc(pick(it.n, li))}</b></span>` : `<b class="gitem">?</b>`;
@@ -215,6 +222,11 @@ function guideHtml(G, lang, rel) {
       const pic = G.pics && G.pics[id] ? `<a class="gpic" href="${esc(r.rel)}"><img src="${esc(G.pics[id])}" alt="${esc(r.name)}" loading="lazy" width="560" height="420" /></a>` : "";
       return `<li class="gcard">${pic}<div class="gcard-hd">${icon(r.ic, 40)}<a class="gname" href="${esc(r.rel)}">${esc(r.name)}</a></div></li>`;
     }).join("")}</ul>`;
+    if (b.elements === "cycle") return `<p class="elcycle">${[...EL_ORDER, EL_ORDER[0]].map(el).join(`<span class="arrow"><span aria-hidden="true">→</span><span class="vh"> ${esc(t("elg.beats"))} </span></span>`)}</p>`;
+    if (b.elements === "matrix") {
+      return `<div class="gtable-wrap"><table class="gtable elmatrix"><thead><tr><th scope="col">${esc(t("elg.vs"))}</th>${EL_ORDER.map((a) => `<th scope="col">${el(a)}</th>`).join("")}</tr></thead><tbody>`
+        + EL_ORDER.map((w) => `<tr><th scope="row">${el(w)}</th>${EL_ORDER.map((a) => `<td>${dmg(hit(w, a))}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+    }
     if (b.table) {
       return `<div class="gtable-wrap"><table class="gtable"><thead><tr>${b.table.head.map((h) => `<th scope="col">${esc(pick(h, li))}</th>`).join("")}</tr></thead><tbody>`
         + b.table.rows.map((row) => `<tr>${row.map((c, j) => (j === 0 ? `<th scope="row">${cell(c)}</th>` : `<td>${cell(c)}</td>`)).join("")}</tr>`).join("")
@@ -223,9 +235,9 @@ function guideHtml(G, lang, rel) {
     return "";
   };
   return `<article class="guide"><header class="ghead"><div class="label">${esc(t("cat.guide"))} · ${esc(t("guide.updated", { date: guideDate(G, lang) }))}</div>`
-    + `<h1>${esc(pick(G.title, li))}</h1><p class="glede">${esc(pick(G.intro, li))}</p>`
-    + `<nav class="gtoc" aria-label="${esc(t("guide.toc"))}">${G.sections.map((s) => `<a class="chip link" href="${esc(rel)}#g-${s.id}">${esc(pick(s.h, li))}</a>`).join("")}</nav></header>`   // com <base>, "#x" sozinho iria para a inicial
-    + G.sections.map((s) => `<section id="g-${s.id}" class="gsec"><h2>${esc(pick(s.h, li))}</h2>${s.body.map(block).join("")}</section>`).join("")
+    + `<h1>${esc(pick(G.title, li))}</h1><p class="glede">${rich(G.intro)}</p>`
+    + `<nav class="gtoc" aria-label="${esc(t("guide.toc"))}">${sections.map((s) => `<a class="chip link" href="${esc(rel)}#g-${s.id}">${esc(pick(s.h, li))}</a>`).join("")}</nav></header>`   // com <base>, "#x" sozinho iria para a inicial
+    + sections.map((s) => `<section id="g-${s.id}" class="gsec"><h2>${esc(pick(s.h, li))}</h2>${s.body.map(block).join("")}</section>`).join("")
     + (G.source ? `<p class="gsource">${esc(pick(G.source, li))}</p>` : "") + `</article>`;
 }
 
